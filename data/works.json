@@ -1,0 +1,56 @@
+[
+    {
+        "slug": "golgenin-dili",
+        "title": "GÖLGENİN DİLİ",
+        "genre": "Roman",
+        "year": "2023",
+        "cover": "assets/uploads/20260626_002609_628b9e67.jpg",
+        "desc": "İnsan bazen kendini anlatacak bir dil arar. Bazen de susacak bir yer. Gölgenin Dili, içimizdeki konuşulmamış cümlelerin peşine düşen bir adamın hikâyesi.",
+        "publisher": "Kara Kitaplar",
+        "pages": 248,
+        "isbn": "978-975-000-001-1",
+        "quote": "İnsan bazen kendini anlatacak bir dil arar. Bazen de susacak bir yer.",
+        "content": [
+            "Emre, kırkına yaklaşırken geçmişinin izlerini silmek için İstanbul'dan küçük bir sahil kasabasına taşınır. Yeni evinde eski bir daktilo ve üzerinde isim yazmayan bir mektup bulur.",
+            "Gölgenin Dili, bir adamın içindeki sessizliği dinleme çabasını anlatır. Her bölüm, gece ve gündüz arasında gidip gelen bir şehirde geçer; yağmur, liman ışıkları ve unutulmuş cümleler eşlik eder.",
+            "Roman; hafıza, yalnızlık ve kelimelerin insanı hem özgürleştiren hem de mahkûm eden gücü üzerine yazılmış bir yolculuktur."
+        ],
+        "active": true
+    },
+    {
+        "slug": "sessiz-sehir",
+        "title": "SESSİZ ŞEHİR",
+        "genre": "Öykü",
+        "year": "2021",
+        "cover": "assets/uploads/20260626_002618_3fc72cd7.png",
+        "desc": "Yağmurlu bir kasabada geçen on iki öykü. Her biri, duyulmayan bir sesin izini sürer.",
+        "publisher": "Kara Kitaplar",
+        "pages": 176,
+        "isbn": "978-975-000-002-8",
+        "quote": "Bazı şehirler konuşmaz; sadece dinler.",
+        "content": [
+            "Sessiz Şehir, yağmurlu bir kasabada geçen on iki öyküden oluşur. Her öykü, farklı bir karakterin gecesiyle başlar ve sabaha doğru sessizliğe teslim olur.",
+            "Terk edilmiş sinema salonları, gece nöbeti tutan bekçiler, son otobüsü kaçıran yabancılar ve pencereden şehre bakan çocuklar bu kitabın sessiz kahramanlarıdır.",
+            "Öyküler; kayıp, bekleiş ve duyulmayan cümlelerin ağırlığını taşır. Her biri kısa ama derin bir nefes gibidir."
+        ],
+        "active": true
+    },
+    {
+        "slug": "karanliga-notlar",
+        "title": "KARANLIĞA NOTLAR",
+        "genre": "Deneme",
+        "year": "2019",
+        "cover": "assets/uploads/20260626_002658_d35094a9.png",
+        "desc": "Yazmak, gözlemlemek ve susmak üzerine kısa denemeler. Gece yarısı yazılmış notlar gibi.",
+        "publisher": "Kara Kitaplar",
+        "pages": 128,
+        "isbn": "978-975-000-003-5",
+        "quote": "Karanlık, kelimelerin en dürüst olduğu yerdir.",
+        "content": [
+            "Karanlığa Notlar, yazarın yıllar boyunca tuttuğu defterlerden derlenmiş kısa denemelerden oluşur. Yazmak, okumak, susmak ve gözlemlemek üzerine düşünceler.",
+            "Her deneme bir gece yarısı notu gibi yazılmıştır: kısa, yoğun ve kişisel. Şehir ışıkları, boş sokaklar, eski kitaplar ve daktilonun sesi bu sayfalarda sık sık belirir.",
+            "Bu kitap, söylenmemiş cümlelere yer açmak için yazıldı."
+        ],
+        "active": true
+    }
+]

@@ -1,0 +1,66 @@
+[
+    {
+        "slug": "yeraltindan-notlar",
+        "title": "Yeraltından Notlar",
+        "author": "Fyodor Dostoyevski",
+        "year": "1864",
+        "publisher": "İş Bankası Kültür Yayınları",
+        "pages": 136,
+        "image": "assets/images/oneriler/yeraltindan-notlar.jpg",
+        "note": "İç sesin en karanlık koridorları. Yalnızlığın felsefesini okumak isteyenlere.",
+        "quote": "Ben hastayım... Ben kötüyüm. Güzel bir şekilde tiksindirici biriyim.",
+        "content": [
+            "St. Petersburg'un yeraltında yaşayan isimsiz bir anlatıcı, topluma öfkesini ve kendi çelişkilerini itiraf eder. Modern aşırı bilinçli karakterin ilk büyük örneğidir.",
+            "Kitap, özgür irade, acı çekme ve insan doğasının karanlık köşeleri üzerine yazılmış bir manifestodur.",
+            "Kısa ama yoğun — bir gece okunur, yıllarca unutulmaz."
+        ]
+    },
+    {
+        "slug": "satranc",
+        "title": "Satranç",
+        "author": "Stefan Zweig",
+        "year": "1942",
+        "publisher": "Türkiye İş Bankası Kültür Yayınları",
+        "pages": 96,
+        "image": "assets/images/oneriler/satranc.jpg",
+        "note": "Tek bir novella, tek bir oda, tek bir zihin. Sıkışmışlığın en zarif anlatımı.",
+        "quote": "Düşüncenin tek bir noktaya hapsolması, zihnin hapishanesidir.",
+        "content": [
+            "Bir gemide satranç oynayan gizemli bir yolcunun hikâyesi, Nazi baskısı altında yalnızlığa hapsolmuş bir zihnin portresidir.",
+            "Zweig, satranç tahtasını bir metafor olarak kullanır: özgürlük ile delilik arasındaki ince çizgi.",
+            "96 sayfa, tek nefes — ama okuduktan sonra uzun süre sessiz kalırsınız."
+        ]
+    },
+    {
+        "slug": "kara-kitap",
+        "title": "Kara Kitap",
+        "author": "Orhan Pamuk",
+        "year": "1990",
+        "publisher": "İletişim Yayınları",
+        "pages": 448,
+        "image": "assets/images/oneriler/kara-kitap.jpg",
+        "note": "İstanbul'un sisli sokaklarında kaybolan bir kimlik arayışı. Şehir ve hafıza üzerine.",
+        "quote": "Hayat, yaşanmış gibi görünmekten ibarettir.",
+        "content": [
+            "İstanbul'da bir avukat, kayıp karısını ararken şehrin labirentine ve kendi kimliğine dalar. Her sokak, her yüz bir ipucu taşır.",
+            "Pamuk, Doğu ile Batı, gerçek ile kurgu, hafıza ile unutuş arasında gidip gelen bir roman yazar.",
+            "Şehir romanı denince akla gelen Türk edebiyatının en önemli yapıtlarından biri."
+        ]
+    },
+    {
+        "slug": "gunduzler-geceler",
+        "title": "Gündüzler ve Geceler",
+        "author": "Witold Gombrowicz",
+        "year": "1961",
+        "publisher": "Yapı Kredi Yayınları",
+        "pages": 320,
+        "image": "assets/images/oneriler/gunduzler-geceler.jpg",
+        "note": "Absürt, keskin, rahatsız edici. Yazmak üzerine yazılmış bir günlük gibi.",
+        "quote": "Form, insanı ezer. Biçimden kurtulmak gerekir.",
+        "content": [
+            "Gombrowicz'in Arjantin'de sürgünde tuttuğu günlük, yazarlık, kimlik ve toplumsal biçim üzerine keskin gözlemlerle doludur.",
+            "Absürt mizah ile derin ciddiyet iç içe geçer. Her sayfa bir itiraf, her paragraf bir meydan okuma gibidir.",
+            "Yazmak isteyen herkesin bir kez okuması gereken bir kitap."
+        ]
+    }
+]

@@ -1,0 +1,38 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /admin/
+
+    RewriteRule ^index\.php$ ./ [R=301,L]
+    RewriteRule ^home\.php$ slider [R=301,L]
+    RewriteRule ^about\.php$ hakkimda [R=301,L]
+    RewriteRule ^posts\.php$ yazilar [R=301,L]
+    RewriteRule ^works\.php$ eserlerim [R=301,L]
+    RewriteRule ^notebook\.php$ defterimden [R=301,L]
+    RewriteRule ^recommendations\.php$ oneriler [R=301,L]
+    RewriteRule ^contact\.php$ iletisim [R=301,L]
+    RewriteRule ^login\.php$ giris [R=301,L]
+    RewriteRule ^logout\.php$ cikis [R=301,L]
+    RewriteRule ^account\.php$ hesap [R=301,L]
+    RewriteRule ^api/save\.php$ api/kaydet [R=301,L]
+    RewriteRule ^api/upload\.php$ api/yukle [R=301,L]
+
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    RewriteRule ^$ index.php [L]
+    RewriteRule ^slider/?$ home.php [L]
+    RewriteRule ^hakkimda/?$ about.php [L]
+    RewriteRule ^yazilar/?$ posts.php [L]
+    RewriteRule ^eserlerim/?$ works.php [L]
+    RewriteRule ^defterimden/?$ notebook.php [L]
+    RewriteRule ^oneriler/?$ recommendations.php [L]
+    RewriteRule ^iletisim/?$ contact.php [L]
+    RewriteRule ^giris/?$ login.php [L]
+    RewriteRule ^cikis/?$ logout.php [L]
+    RewriteRule ^hesap/?$ account.php [L]
+    RewriteRule ^api/kaydet/?$ api/save.php [L]
+    RewriteRule ^api/yukle/?$ api/upload.php [L]
+</IfModule>

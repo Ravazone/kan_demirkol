@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2a2a2a"/>
+      <stop offset="100%" stop-color="#0d0d0d"/>
+    </linearGradient>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feBlend in="SourceGraphic" mode="multiply"/>
+    </filter>
+    <linearGradient id="metal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#666"/>
+      <stop offset="50%" stop-color="#333"/>
+      <stop offset="100%" stop-color="#1a1a1a"/>
+    </linearGradient>
+    <linearGradient id="highlight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0)"/>
+      <stop offset="50%" stop-color="rgba(255,255,255,0.15)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <rect width="600" height="450" fill="url(#bg)" filter="url(#grain)" opacity="0.3"/>
+  
+  <!-- Shadow -->
+  <ellipse cx="300" cy="400" rx="200" ry="20" fill="#000" opacity="0.5"/>
+  
+  <!-- Typewriter body -->
+  <rect x="80" y="220" width="440" height="140" rx="8" fill="url(#metal)"/>
+  <rect x="80" y="220" width="440" height="20" rx="4" fill="url(#highlight)"/>
+  
+  <!-- Paper carriage -->
+  <rect x="120" y="80" width="360" height="160" fill="#e8e0d0" stroke="#ccc" stroke-width="1"/>
+  <rect x="100" y="70" width="400" height="20" rx="3" fill="#444"/>
+  
+  <!-- Paper lines -->
+  <line x1="140" y1="110" x2="460" y2="110" stroke="#bbb" stroke-width="0.5"/>
+  <line x1="140" y1="130" x2="460" y2="130" stroke="#bbb" stroke-width="0.5"/>
+  <line x1="140" y1="150" x2="460" y2="150" stroke="#bbb" stroke-width="0.5"/>
+  <line x1="140" y1="170" x2="460" y2="170" stroke="#bbb" stroke-width="0.5"/>
+  <line x1="140" y1="190" x2="460" y2="190" stroke="#bbb" stroke-width="0.5"/>
+  <line x1="140" y1="210" x2="460" y2="210" stroke="#bbb" stroke-width="0.5"/>
+  
+  <!-- Keys area -->
+  <rect x="100" y="250" width="400" height="80" rx="4" fill="#222"/>
+  
+  <!-- Key rows -->
+  <g fill="#1a1a1a" stroke="#555" stroke-width="0.5">
+    <!-- Row 1 -->
+    <rect x="120" y="260" width="22" height="18" rx="2"/><rect x="148" y="260" width="22" height="18" rx="2"/>
+    <rect x="176" y="260" width="22" height="18" rx="2"/><rect x="204" y="260" width="22" height="18" rx="2"/>
+    <rect x="232" y="260" width="22" height="18" rx="2"/><rect x="260" y="260" width="22" height="18" rx="2"/>
+    <rect x="288" y="260" width="22" height="18" rx="2"/><rect x="316" y="260" width="22" height="18" rx="2"/>
+    <rect x="344" y="260" width="22" height="18" rx="2"/><rect x="372" y="260" width="22" height="18" rx="2"/>
+    <rect x="400" y="260" width="22" height="18" rx="2"/><rect x="428" y="260" width="22" height="18" rx="2"/>
+    <rect x="456" y="260" width="22" height="18" rx="2"/>
+    <!-- Row 2 -->
+    <rect x="130" y="285" width="22" height="18" rx="2"/><rect x="158" y="285" width="22" height="18" rx="2"/>
+    <rect x="186" y="285" width="22" height="18" rx="2"/><rect x="214" y="285" width="22" height="18" rx="2"/>
+    <rect x="242" y="285" width="22" height="18" rx="2"/><rect x="270" y="285" width="22" height="18" rx="2"/>
+    <rect x="298" y="285" width="22" height="18" rx="2"/><rect x="326" y="285" width="22" height="18" rx="2"/>
+    <rect x="354" y="285" width="22" height="18" rx="2"/><rect x="382" y="285" width="22" height="18" rx="2"/>
+    <rect x="410" y="285" width="22" height="18" rx="2"/><rect x="438" y="285" width="22" height="18" rx="2"/>
+    <!-- Row 3 - spacebar area -->
+    <rect x="150" y="310" width="280" height="14" rx="2"/>
+  </g>
+  
+  <!-- Side details -->
+  <rect x="60" y="280" width="30" height="60" rx="3" fill="#333"/>
+  <rect x="510" y="280" width="30" height="60" rx="3" fill="#333"/>
+  
+  <!-- Ribbon spools -->
+  <circle cx="100" cy="200" r="15" fill="#222" stroke="#555"/>
+  <circle cx="500" cy="200" r="15" fill="#222" stroke="#555"/>
+  
+  <!-- Vignette -->
+  <rect width="600" height="450" fill="url(#bg)" opacity="0.3" style="mix-blend-mode:multiply"/>
+  <radialGradient id="vignette" cx="50%" cy="50%" r="70%">
+    <stop offset="60%" stop-color="transparent"/>
+    <stop offset="100%" stop-color="#000" stop-opacity="0.6"/>
+  </radialGradient>
+  <rect width="600" height="450" fill="url(#vignette)"/>
+</svg>

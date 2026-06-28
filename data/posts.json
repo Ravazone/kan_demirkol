@@ -1,0 +1,67 @@
+[
+    {
+        "slug": "gece-yazi-ve-kahve",
+        "date": "20.05.2024",
+        "title": "Gece, Yazı ve Kahve",
+        "excerpt": "Gece yarısı masamdaki tek ışık, boş sayfaya düşen gölge. Kahve soğurken cümleler ısınır.",
+        "image": "assets/images/typewriter-hero.jpg",
+        "image_alt": "Gece masasında daktilo ve kahve",
+        "content": [
+            "Gece yarısı masamdaki tek ışık, boş sayfaya düşen gölge. Dışarıda şehir susmuş; sadece uzaktan bir siren ve camda hafif yağmurun sesi var. Bu saatlerde yazmak başka türlü olur — gündüzün gürültüsü çekilir, kelimeler daha yavaş ve daha dürüst gelir.",
+            "Kahve soğurken cümleler ısınır. Fincanın kenarında biriken buhar, bir anlığına geçmişteki bir sabaha benzettirir beni. Yazmak bazen hatırlamaktır; bazen de unutmak için en nazik yoldur.",
+            "Boş sayfa korkutucu değildir aslında. O, henüz söylenmemiş her şeyin mümkün olduğu yerdir. Gece, o mümkünlüğe en çok yakışan vakittir. Ben de bu yüzden masaya oturur, kahveyi yudumlar ve beklerim. Cümle gelir — sessizce, kendi zamanında."
+        ]
+    },
+    {
+        "slug": "yalnizligin-notlari",
+        "date": "12.05.2024",
+        "title": "Yalnızlığın Notları",
+        "excerpt": "Yalnızlık bazen sessizlik değil; içinde konuşan bir odadır. Kapıyı açınca yankılanır.",
+        "image": "assets/images/man-rain.jpg",
+        "image_alt": "Yağmurlu gecede yalnız bir figür",
+        "content": [
+            "Yalnızlık bazen sessizlik değil; içinde konuşan bir odadır. Kapıyı açınca yankılanır — geçmiş sesler, söylenmemiş cümleler, ertelenmiş vedalar. İnsan onunla yaşamayı öğrenir; kaçmayı değil.",
+            "Kalabalıklar arasında bile yalnız olmak mümkündür. Hatta bazen kalabalık, yalnızlığı daha görünür kılar. Gerçek yalnızlık, kendinle baş başa kaldığında başlar: aynanın önünde, gece yarısı mutfakta, yağmurun altında yürürken.",
+            "Yazmak, bu odaya pencere açmaktır. Dışarıdan bakan biri belki içeride ne olduğunu tam anlamaz; ama yankının varlığını sezer. Ben de notlarımı bu yüzden tutarım — yalnızlığın dilini çözmek için değil, onunla aynı masada oturmak için."
+        ]
+    },
+    {
+        "slug": "bir-cumlenin-ardinda",
+        "date": "04.05.2024",
+        "title": "Bir Cümlenin Ardında",
+        "excerpt": "Her cümlenin arkasında silinmiş bir başka cümle vardır. Yazmak, o silik izleri geri çağırmaktır.",
+        "image": "assets/images/book-cover.jpg",
+        "image_alt": "Eski kitap ve notlar",
+        "content": [
+            "Her cümlenin arkasında silinmiş bir başka cümle vardır. Silgi izi, üstü çizilmiş kelime, gönderilmemiş mektup. Yazmak, o silik izleri geri çağırmaktır — bazen de sonsuza dek gömmektir.",
+            "İlk taslaklar hep fazla konuşkandır. Sonra yazı sadeleşir, kesilir, nefes alır. Okur bunu bilmez; sadece son halini görür. Oysa her kısa paragrafın arkasında uzun bir gece yatar.",
+            "Bir cümleyi kurarken on kere söylersiniz içten. Dokuzunu atarsınız. Kalan tek cümle, o dokuzun yükünü taşır. İşte yazının ağırlığı buradan gelir."
+        ]
+    },
+    {
+        "slug": "sisli-sabahlar",
+        "date": "22.04.2024",
+        "title": "Sisli Sabahlar",
+        "excerpt": "Sabahın erken saatlerinde şehir henüz uyanmamışken, kelimeler daha net duyulur.",
+        "image": "assets/images/oneriler/third-man.jpg",
+        "image_alt": "Sisli sabah ışığı",
+        "content": [
+            "Sabahın erken saatlerinde şehir henüz uyanmamışken, kelimeler daha net duyulur. Sokaklar boş, vitrinler kapalı, hava hafif nemli. Sis her şeyi yumuşatır — binaları, sesleri, hatıraları.",
+            "Bu saatlerde yürümek, düşünmek için ayrılmış gibidir. İnsan acele etmez; çünkü etmesi gereken yer henüz açılmamıştır. Kahveci dükkanının ışığı yanar, perde kalkmamıştır. Hayat yavaşlar.",
+            "Sisli sabahlar bana çocukluğumu hatırlatır. Annemin mutfaktan gelen sesi, okula geç kalma korkusu, pencereden görünen gri gökyüzü. Yıllar geçti; sis hâlâ aynı — sadece ben farklı bir pencereden bakıyorum."
+        ]
+    },
+    {
+        "slug": "okumak-uzerine",
+        "date": "15.04.2024",
+        "title": "Okumak Üzerine",
+        "excerpt": "Başkasının satırında kendi sessizliğimi bulduğum anlar. Okumak, başka bir hayatın penceresinden bakmaktır.",
+        "image": "assets/images/oneriler/yeraltindan-notlar.jpg",
+        "image_alt": "Okuma ve not alma",
+        "content": [
+            "Başkasının satırında kendi sessizliğimi bulduğum anlar vardır. Okumak, başka bir hayatın penceresinden bakmaktır — kendi odanızdan kalkmadan, kendi geçmişinize dokunmadan.",
+            "İyi bir kitap sizi değiştirmez; sizi hatırlatır. Unuttuğunuz bir duyguyu, bastırdığunuz bir soruyu geri getirir. Sayfalar biter; o soru kalır. Bu yüzden bazı kitapları tekrar okuruz — aynı metin, farklı bir biz.",
+            "Okumak, yazmanın sessiz kardeşidir. Biri olmadan diğeri eksik kalır. Masamda her zaman okunmuş bir kitap ve yazılmakta olan bir defter bulunur. İkisi de aynı geceye aittir."
+        ]
+    }
+]

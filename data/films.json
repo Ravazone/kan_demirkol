@@ -1,0 +1,66 @@
+[
+    {
+        "slug": "casablanca",
+        "title": "Casablanca",
+        "director": "Michael Curtiz",
+        "year": "1942",
+        "country": "ABD",
+        "duration": "102 dk",
+        "image": "assets/images/oneriler/casablanca.jpg",
+        "note": "Ayrılık ve seçim üzerine sinemanın en sessiz vedalarından biri. Bazı şehirler, bazı geceler insanı değiştirir.",
+        "quote": "Bu güzel bir dostluğun başlangıcı olabilir.",
+        "content": [
+            "Savaş yıllarında Marakeş'te geçen Casablanca, aşk ile idealizm arasında kalan bir adamın hikâyesini anlatır. Rick'in barı, kayıp ruhların buluştuğu bir limandır.",
+            "Film, büyük aşkın kişisel mutluluktan daha ağır basabileceğini gösterir. Siyah-beyaz görüntüler, gölgeler ve vedalar sinemanın en unutulmaz anlarından birini yaratır.",
+            "Her izleyişte farklı bir cümle yakalarsınız — tıpkı iyi bir kitapta olduğu gibi."
+        ]
+    },
+    {
+        "slug": "blade-runner",
+        "title": "Blade Runner",
+        "director": "Ridley Scott",
+        "year": "1982",
+        "country": "ABD / İngiltere",
+        "duration": "117 dk",
+        "image": "assets/images/oneriler/blade-runner.jpg",
+        "note": "Yağmurlu bir gelecekte insan olmak ne demek? Her izleyişte farklı bir cümle yakalarsınız.",
+        "quote": "Tüm o anlar zaman içinde yağmur gibi kaybolacak.",
+        "content": [
+            "2019 yılında geçmesi planlanan distopik Los Angeles, yağmur altında parlayan reklam panoları ve kalabalık sokaklarla doludur.",
+            "Deckard, kaçak replikantları avlarken insan ile makine arasındaki çizginin bulanıklaştığını keşfeder. Film, hafıza, kimlik ve ölümlülük üzerine sorular sorar.",
+            "Görsel şiir gibi bir filmdir; her kare bir fotoğraf roman sayfası gibidir."
+        ]
+    },
+    {
+        "slug": "in-the-mood-for-love",
+        "title": "In the Mood for Love",
+        "director": "Wong Kar-wai",
+        "year": "2000",
+        "country": "Hong Kong",
+        "duration": "98 dk",
+        "image": "assets/images/oneriler/in-the-mood.jpg",
+        "note": "Söylenmeyen kelimelerin filmi. Dar koridorlar, yavaş adımlar ve suskun bir aşk.",
+        "quote": "Bir şeyi yaşayamadıysan, onu hayal etmek de bir başlangıçtır.",
+        "content": [
+            "1962 Hong Kong'unda iki komşu, eşlerinin sadakatsizliğini fark ettikçe birbirlerine yaklaşır. Ama yakınlık, söylenmeyen kelimelerle sınırlı kalır.",
+            "Dar koridorlar, dar elbiseler, yavaş adımlar ve Nat King Cole'un sesi filmi bir rüyaya dönüştürür.",
+            "Suskun bir aşk hikâyesi — kelimelerin yetmediği yerde müzik ve renk konuşur."
+        ]
+    },
+    {
+        "slug": "the-third-man",
+        "title": "The Third Man",
+        "director": "Carol Reed",
+        "year": "1949",
+        "country": "İngiltere",
+        "duration": "104 dk",
+        "image": "assets/images/oneriler/third-man.jpg",
+        "note": "Viyana'nın sisli sokaklarında kaybolan ahlak. Noir sinemanın en zarif örneklerinden.",
+        "quote": "İsviçre'de 500 yıl barışın ne ürettiğini biliyor musunuz? Cuckoo saati.",
+        "content": [
+            "İkinci Dünya Savaşı sonrası bölünmüş Viyana'da bir Amerikalı yazar, eski dostunun ölümünü araştırır. Sisli sokaklar ve kanal tünelleri suçun izini sürer.",
+            "Zither müziği, çarpık kamera açıları ve Harry Lime'ın gölgesi noir sinemanın en ikonik anlarından birini oluşturur.",
+            "Ahlak, seçim ve kayıp üzerine soğukkanlı bir masal."
+        ]
+    }
+]

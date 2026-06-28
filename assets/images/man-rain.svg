@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 280">
+  <defs>
+    <linearGradient id="night" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0a0a12"/>
+      <stop offset="60%" stop-color="#1a1a2e"/>
+      <stop offset="100%" stop-color="#0d0d0d"/>
+    </linearGradient>
+    <radialGradient id="lampGlow" cx="50%" cy="15%" r="40%">
+      <stop offset="0%" stop-color="#ffd89b" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#ffd89b" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="rain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.8" numOctaves="2"/>
+      <feColorMatrix values="0 0 0 0 0.8 0 0 0 0 0.8 0 0 0 0 0.9 0 0 0 0.1 0"/>
+    </filter>
+  </defs>
+  <!-- Night sky -->
+  <rect width="160" height="280" fill="url(#night)"/>
+  <rect width="160" height="280" fill="url(#lampGlow)"/>
+  
+  <!-- Rain effect -->
+  <rect width="160" height="280" filter="url(#rain)" opacity="0.15"/>
+  
+  <!-- Street lamp -->
+  <rect x="78" y="30" width="4" height="60" fill="#333"/>
+  <ellipse cx="80" cy="28" rx="20" ry="8" fill="#222" stroke="#444"/>
+  <ellipse cx="80" cy="25" rx="12" ry="5" fill="#ffd89b" opacity="0.6"/>
+  
+  <!-- Wet street -->
+  <rect x="0" y="200" width="160" height="80" fill="#1a1a1a"/>
+  <rect x="0" y="200" width="160" height="4" fill="#333" opacity="0.5"/>
+  <!-- Reflection -->
+  <ellipse cx="80" cy="210" rx="30" ry="3" fill="#ffd89b" opacity="0.1"/>
+  
+  <!-- Building silhouettes -->
+  <rect x="0" y="90" width="40" height="110" fill="#0d0d0d"/>
+  <rect x="120" y="70" width="40" height="130" fill="#0d0d0d"/>
+  <rect x="50" y="100" width="60" height="100" fill="#111"/>
+  
+  <!-- Man silhouette - fedora and trench coat -->
+  <g fill="#0a0a0a">
+    <!-- Body/coat -->
+    <path d="M65 160 L55 250 L85 250 L75 160 Z"/>
+    <path d="M55 180 L45 250 L55 250 Z"/>
+    <path d="M85 180 L95 250 L85 250 Z"/>
+    <!-- Head -->
+    <circle cx="70" cy="148" r="10"/>
+    <!-- Fedora brim -->
+    <ellipse cx="70" cy="140" rx="16" ry="4"/>
+    <rect x="62" y="132" width="16" height="10" rx="2"/>
+  </g>
+  
+  <!-- Vignette -->
+  <radialGradient id="vig" cx="50%" cy="50%" r="70%">
+    <stop offset="50%" stop-color="transparent"/>
+    <stop offset="100%" stop-color="#000" stop-opacity="0.5"/>
+  </radialGradient>
+  <rect width="160" height="280" fill="url(#vig)"/>
+</svg>
