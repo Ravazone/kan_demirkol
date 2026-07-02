@@ -5,9 +5,9 @@ Options -Indexes
     RewriteEngine On
     RewriteBase /
 
-    # Admin panel — alt dizin kendi rewrite kurallarını uygular
-    RewriteRule ^admin$ admin/ [R=301,L]
-    RewriteRule ^admin/ - [L]
+    # Admin panel — alt domain'e yönlendir
+    RewriteCond %{HTTP_HOST} ^(www\.)?kandemirkol\.com$ [NC]
+    RewriteRule ^admin/?(.*)$ https://admin.kandemirkol.com/$1 [R=301,L]
 
     # Gerçek dosya veya klasör varsa dokunma
     RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -20,6 +20,7 @@ Options -Indexes
     RewriteRule ^yazilar\.php$ /yazilar [R=301,L]
     RewriteRule ^eserlerim\.php$ /eserlerim [R=301,L]
     RewriteRule ^defterimden\.php$ /defterimden [R=301,L]
+    RewriteRule ^etkinlikler\.php$ /etkinlikler [R=301,L]
     RewriteRule ^oneriler\.php$ /oneriler [R=301,L]
     RewriteRule ^iletisim\.php$ /iletisim [R=301,L]
     RewriteCond %{QUERY_STRING} ^slug=([a-z0-9-]+)$
@@ -33,12 +34,14 @@ Options -Indexes
     # Temiz URL → PHP dosyaları
     RewriteRule ^oneriler/film/([a-z0-9-]+)/?$ oneri.php?type=film&slug=$1 [L,QSA]
     RewriteRule ^oneriler/kitap/([a-z0-9-]+)/?$ oneri.php?type=book&slug=$1 [L,QSA]
+    RewriteRule ^etkinlikler/([a-z0-9-]+)/?$ etkinlik.php?slug=$1 [L,QSA]
     RewriteRule ^yazilar/([a-z0-9-]+)/?$ yazi.php?slug=$1 [L,QSA]
     RewriteRule ^eserlerim/([a-z0-9-]+)/?$ eser.php?slug=$1 [L,QSA]
     RewriteRule ^hakkimda/?$ hakkimda.php [L]
     RewriteRule ^yazilar/?$ yazilar.php [L]
     RewriteRule ^eserlerim/?$ eserlerim.php [L]
     RewriteRule ^defterimden/?$ defterimden.php [L]
+    RewriteRule ^etkinlikler/?$ etkinlikler.php [L]
     RewriteRule ^oneriler/?$ oneriler.php [L]
     RewriteRule ^iletisim/?$ iletisim.php [L]
 </IfModule>

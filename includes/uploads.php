@@ -35,7 +35,7 @@ function is_managed_upload(string $path): bool
 
 function allowed_upload_folders(): array
 {
-    return ['slider', 'yazilar', 'eserlerim', 'filmler', 'kitaplar', 'hakkimda', 'genel'];
+    return ['slider', 'yazilar', 'eserlerim', 'filmler', 'kitaplar', 'etkinlikler', 'defterimden', 'hakkimda', 'genel'];
 }
 
 function sanitize_upload_folder(?string $folder): string
@@ -86,6 +86,9 @@ function section_upload_fields(string $section): array
         'works' => ['list' => ['cover']],
         'films' => ['list' => ['image']],
         'books' => ['list' => ['image']],
+        'notebook' => ['list' => ['image']],
+        'events_past' => ['list' => ['image']],
+        'events_upcoming' => ['list' => ['image']],
         'about' => ['scalar' => ['image']],
         'home' => ['scalar' => ['home_about_image']],
     ];

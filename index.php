@@ -121,7 +121,7 @@ include __DIR__ . '/includes/header.php';
         </article>
 
         <article class="grid-col col-works">
-            <h2 class="col-title">ESERLERİM</h2>
+            <h2 class="col-title">YAYINLAR</h2>
             <?php if ($featuredWork !== null): ?>
             <div class="work-feature">
                 <a href="<?php echo workUrl($featuredWork); ?>" class="book-cover">
@@ -134,7 +134,7 @@ include __DIR__ . '/includes/header.php';
                         <p class="work-desc"><?php echo htmlspecialchars($featuredWork['desc']); ?></p>
                     </a>
                     <?php if ($showWorksLink): ?>
-                    <a href="<?php echo route('works'); ?>" class="col-link">ESERLERİM →</a>
+                    <a href="<?php echo route('works'); ?>" class="col-link">YAYINLAR →</a>
                     <?php endif; ?>
                 </div>
             </div>

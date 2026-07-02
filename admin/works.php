@@ -6,7 +6,7 @@ admin_require_login();
 
 $works = load_json('works', []);
 
-admin_render_header('Eserlerim', 'works');
+admin_render_header('Yayınlar', 'works');
 ?>
 
 <section class="admin-card" data-works-page>

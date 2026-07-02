@@ -110,9 +110,8 @@ CREATE TABLE `works` (
 
 CREATE TABLE `notebook_entries` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(255) NOT NULL DEFAULT '',
   `date` VARCHAR(32) NOT NULL DEFAULT '',
-  `text` TEXT NULL,
+  `image` VARCHAR(512) NOT NULL DEFAULT '',
   `active` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
@@ -207,8 +206,8 @@ foreach (loadJsonFile($dataDir . '/works.json') as $i => $work) {
 }
 
 foreach (loadJsonFile($dataDir . '/notebook.json') as $i => $entry) {
-    $sql[] = 'INSERT INTO `notebook_entries` (`name`, `date`, `text`, `active`, `sort_order`) VALUES ('
-        . q($entry['name'] ?? '') . ', ' . q($entry['date'] ?? '') . ', ' . q($entry['text'] ?? '') . ', 1, ' . $i . ');';
+    $sql[] = 'INSERT INTO `notebook_entries` (`date`, `image`, `active`, `sort_order`) VALUES ('
+        . q($entry['date'] ?? '') . ', ' . q($entry['image'] ?? '') . ', 1, ' . $i . ');';
 }
 
 foreach (loadJsonFile($dataDir . '/films.json') as $i => $film) {

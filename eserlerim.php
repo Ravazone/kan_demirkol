@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/data.php';
 
-$pageTitle = 'Eserlerim — Kan Demirkol';
+$pageTitle = 'Yayınlar — Kan Demirkol';
 $currentPage = 'works';
 
 include __DIR__ . '/includes/header.php';
@@ -11,9 +11,8 @@ include __DIR__ . '/includes/header.php';
 <section class="page-section">
     <div class="page-inner">
         <header class="page-header">
-            <h1 class="page-title">Eserlerim.</h1>
+            <h1 class="page-title">Yayınlar.</h1>
             <div class="page-divider"></div>
-            <p class="page-intro">Raflarda duran değil, içimde yaşayan kitaplar.</p>
         </header>
 
         <div class="works-list">

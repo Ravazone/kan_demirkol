@@ -158,7 +158,7 @@ admin_render_header('Ana Sayfa', 'index');
 
     <section class="admin-card">
         <div class="card-title-row">
-            <h2 class="card-title">Son eserlerim</h2>
+            <h2 class="card-title">Son yayınlar</h2>
             <a href="<?php echo admin_route('works'); ?>" class="card-link">Tümü →</a>
         </div>
         <ul class="mini-list">
@@ -189,10 +189,7 @@ admin_render_header('Ana Sayfa', 'index');
             <?php $note = $entry['item']; ?>
             <li>
                 <span><?php echo htmlspecialchars($note['date'] ?? ''); ?></span>
-                <strong><?php echo htmlspecialchars(trim($note['name'] ?? '') !== '' ? $note['name'] : admin_excerpt($note['text'] ?? '', 60)); ?></strong>
-                <?php if (trim($note['name'] ?? '') !== '' && trim($note['text'] ?? '') !== ''): ?>
-                <p class="mini-list-excerpt"><?php echo htmlspecialchars(admin_excerpt($note['text'] ?? '')); ?></p>
-                <?php endif; ?>
+                <strong><?php echo htmlspecialchars(trim($note['image'] ?? '') !== '' ? 'Görsel not' : 'Not'); ?></strong>
             </li>
             <?php endforeach; ?>
             <?php endif; ?>

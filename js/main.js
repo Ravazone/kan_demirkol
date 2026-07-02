@@ -130,4 +130,29 @@ document.addEventListener('DOMContentLoaded', function () {
 
         startSlider();
     }
+
+    document.querySelectorAll('[data-share-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var url = btn.getAttribute('data-share-copy') || window.location.href;
+
+            function markCopied() {
+                btn.classList.add('is-copied');
+                var original = btn.textContent;
+                btn.textContent = 'Kopyalandı';
+
+                window.setTimeout(function () {
+                    btn.classList.remove('is-copied');
+                    btn.textContent = original;
+                }, 1800);
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(markCopied).catch(function () {
+                    window.prompt('Bağlantıyı kopyalayın:', url);
+                });
+            } else {
+                window.prompt('Bağlantıyı kopyalayın:', url);
+            }
+        });
+    });
 });

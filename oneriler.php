@@ -13,7 +13,6 @@ include __DIR__ . '/includes/header.php';
         <header class="page-header">
             <h1 class="page-title">Öneriler.</h1>
             <div class="page-divider"></div>
-            <p class="page-intro">Gece yarısı izlediğim filmler, sabaha kadar okuduğum kitaplar. Hepsi bir iz bıraktı.</p>
         </header>
 
         <div class="recommendations-grid">

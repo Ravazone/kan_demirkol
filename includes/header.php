@@ -1,8 +1,7 @@
 <?php
 
 require_once __DIR__ . '/config.php';
-
-
+require_once __DIR__ . '/data.php';
 
 $pageTitle = $pageTitle ?? 'Kan Demirkol';
 
@@ -31,7 +30,7 @@ $currentPage = $currentPage ?? 'home';
 
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="<?php echo asset('style/style.css'); ?>?v=76">
+    <link rel="stylesheet" href="<?php echo asset('style/style.css'); ?>?v=122">
 
 </head>
 
@@ -66,7 +65,11 @@ $currentPage = $currentPage ?? 'home';
 
                         <li class="sep">|</li>
 
-                        <li><a href="<?php echo route('works'); ?>" class="<?php echo $currentPage === 'works' ? 'active' : ''; ?>">ESERLERİM</a></li>
+                        <li><a href="<?php echo route('works'); ?>" class="<?php echo $currentPage === 'works' ? 'active' : ''; ?>">YAYINLAR</a></li>
+
+                        <li class="sep">|</li>
+
+                        <li><a href="<?php echo route('events'); ?>" class="<?php echo $currentPage === 'events' ? 'active' : ''; ?>">ETKİNLİKLER</a></li>
 
                         <li class="sep">|</li>
 
@@ -100,5 +103,3 @@ $currentPage = $currentPage ?? 'home';
     </header>
 
     <main>
-
-

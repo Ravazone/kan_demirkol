@@ -239,14 +239,69 @@ if ($section === 'notebook') {
             continue;
         }
 
-        $entry['name'] = trim((string) ($entry['name'] ?? ''));
         $entry['date'] = trim((string) ($entry['date'] ?? ''));
-        $entry['text'] = trim((string) ($entry['text'] ?? ''));
+        $entry['image'] = trim((string) ($entry['image'] ?? ''));
         $entry['active'] = item_is_active($entry);
     }
     unset($entry);
 
     if (!save_json('notebook', $data)) {
+        admin_save_fail();
+    }
+
+    echo json_encode(['ok' => true, 'message' => 'Kaydedildi.']);
+    exit;
+}
+
+if ($section === 'events') {
+    if (!admin_verify_csrf($_POST['csrf'] ?? null)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Geçersiz oturum.']);
+        exit;
+    }
+
+    $past = is_array($data['past'] ?? null) ? $data['past'] : [];
+    $upcoming = is_array($data['upcoming'] ?? null) ? $data['upcoming'] : [];
+    $usedSlugs = [];
+
+    foreach ($past as &$event) {
+        if (!is_array($event)) {
+            continue;
+        }
+
+        assign_unique_slug($event, $usedSlugs);
+        $event['date'] = trim((string) ($event['date'] ?? ''));
+        $event['location'] = trim((string) ($event['location'] ?? ''));
+        $event['note'] = trim((string) ($event['note'] ?? ''));
+        $event['image'] = trim((string) ($event['image'] ?? ''));
+        $event['media'] = is_array($event['media'] ?? null) ? $event['media'] : [];
+        $event['content'] = is_array($event['content'] ?? null) ? $event['content'] : [];
+        $event['active'] = item_is_active($event);
+    }
+    unset($event);
+
+    $usedSlugs = [];
+
+    foreach ($upcoming as &$event) {
+        if (!is_array($event)) {
+            continue;
+        }
+
+        assign_unique_slug($event, $usedSlugs);
+        $event['date'] = trim((string) ($event['date'] ?? ''));
+        $event['location'] = trim((string) ($event['location'] ?? ''));
+        $event['note'] = trim((string) ($event['note'] ?? ''));
+        $event['image'] = trim((string) ($event['image'] ?? ''));
+        $event['media'] = is_array($event['media'] ?? null) ? $event['media'] : [];
+        $event['content'] = is_array($event['content'] ?? null) ? $event['content'] : [];
+        $event['active'] = item_is_active($event);
+    }
+    unset($event);
+
+    $okPast = save_json('events_past', $past);
+    $okUpcoming = save_json('events_upcoming', $upcoming);
+
+    if (!$okPast || !$okUpcoming) {
         admin_save_fail();
     }
 

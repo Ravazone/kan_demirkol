@@ -9,7 +9,8 @@ function admin_nav_items(): array
         'home' => ['label' => 'Slider', 'icon' => '⌂', 'route' => 'home'],
         'about' => ['label' => 'Hakkımda', 'icon' => '✎', 'route' => 'about'],
         'posts' => ['label' => 'Yazılar', 'icon' => '¶', 'route' => 'posts'],
-        'works' => ['label' => 'Eserlerim', 'icon' => '▣', 'route' => 'works'],
+        'works' => ['label' => 'Yayınlar', 'icon' => '▣', 'route' => 'works'],
+        'events' => ['label' => 'Etkinlikler', 'icon' => '◷', 'route' => 'events'],
         'notebook' => ['label' => 'Defterimden', 'icon' => '☰', 'route' => 'notebook'],
         'recommendations' => ['label' => 'Öneriler', 'icon' => '★', 'route' => 'recommendations'],
         'contact' => ['label' => 'İletişim', 'icon' => '✉', 'route' => 'contact'],
@@ -97,7 +98,7 @@ function admin_render_footer(): void
         saveUrl: <?php echo json_encode(admin_route('api.save'), JSON_UNESCAPED_UNICODE); ?>
     };
 </script>
-<script src="<?php echo admin_asset('js/admin.js'); ?>?v=15"></script>
+<script src="<?php echo admin_asset('js/admin.js'); ?>?v=17"></script>
 </body>
 </html>
     <?php

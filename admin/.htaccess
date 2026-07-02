@@ -2,13 +2,17 @@ Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /admin/
+
+    # Ana siteden /admin erişimini alt domaine yönlendir
+    RewriteCond %{HTTP_HOST} ^(www\.)?kandemirkol\.com$ [NC]
+    RewriteRule ^(.*)$ https://admin.kandemirkol.com/$1 [R=301,L]
 
     RewriteRule ^index\.php$ ./ [R=301,L]
     RewriteRule ^home\.php$ slider [R=301,L]
     RewriteRule ^about\.php$ hakkimda [R=301,L]
     RewriteRule ^posts\.php$ yazilar [R=301,L]
     RewriteRule ^works\.php$ eserlerim [R=301,L]
+    RewriteRule ^events\.php$ etkinlikler [R=301,L]
     RewriteRule ^notebook\.php$ defterimden [R=301,L]
     RewriteRule ^recommendations\.php$ oneriler [R=301,L]
     RewriteRule ^contact\.php$ iletisim [R=301,L]
@@ -27,6 +31,7 @@ Options -Indexes
     RewriteRule ^hakkimda/?$ about.php [L]
     RewriteRule ^yazilar/?$ posts.php [L]
     RewriteRule ^eserlerim/?$ works.php [L]
+    RewriteRule ^etkinlikler/?$ events.php [L]
     RewriteRule ^defterimden/?$ notebook.php [L]
     RewriteRule ^oneriler/?$ recommendations.php [L]
     RewriteRule ^iletisim/?$ contact.php [L]

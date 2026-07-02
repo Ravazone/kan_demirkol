@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/data.php';
+require_once __DIR__ . '/includes/share.php';
 
 $type = trim($_GET['type'] ?? '');
 $slug = trim($_GET['slug'] ?? '');
@@ -26,6 +27,8 @@ include __DIR__ . '/includes/header.php';
 <section class="page-section">
     <div class="page-inner">
         <a href="<?php echo route('recommendations'); ?>" class="back-link">← ÖNERİLERE DÖN</a>
+
+        <?php render_share_buttons($item['title']); ?>
 
         <article class="work-detail recommendation-detail">
             <div class="work-detail-cover recommendation-detail-poster">

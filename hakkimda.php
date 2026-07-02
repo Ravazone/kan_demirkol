@@ -23,7 +23,7 @@ include __DIR__ . '/includes/header.php';
                 <?php foreach ($aboutPage['paragraphs'] ?? [] as $paragraph): ?>
                 <p><?php echo htmlspecialchars($paragraph); ?></p>
                 <?php endforeach; ?>
-                <blockquote class="page-quote">“<?php echo htmlspecialchars(trim($aboutPage['quote'] ?? '')); ?><span class="sig"><?php echo htmlspecialchars($aboutPage['quote_sig'] ?? '- k.'); ?></span></blockquote>
+                <blockquote class="page-quote"><?php echo htmlspecialchars(trim($aboutPage['quote'] ?? '')); ?><span class="sig"><?php echo htmlspecialchars($aboutPage['quote_sig'] ?? '- k.'); ?></span></blockquote>
             </div>
         </div>
     </div>

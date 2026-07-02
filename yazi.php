@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/data.php';
+require_once __DIR__ . '/includes/share.php';
 
 $slug = trim($_GET['slug'] ?? '');
 $post = $slug !== '' ? getPostBySlug($slug) : null;
@@ -19,6 +20,8 @@ include __DIR__ . '/includes/header.php';
 <section class="page-section">
     <div class="page-inner page-inner--article">
         <a href="<?php echo route('posts'); ?>" class="back-link">← YAZILARA DÖN</a>
+
+        <?php render_share_buttons($post['title']); ?>
 
         <article class="post-detail">
             <div class="post-detail-visual">

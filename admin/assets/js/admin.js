@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initWorksPage();
     initNotebookPage();
     initRecommendationsPage();
+    initEventsPage();
     initSliderPage();
 });
 
@@ -570,9 +571,8 @@ function saveWorksToServer(works) {
 function normalizeNotebook(entries) {
     return entries.map(function (entry) {
         return {
-            name: String(entry.name || '').trim(),
             date: String(entry.date || '').trim(),
-            text: String(entry.text || '').trim(),
+            image: String(entry.image || '').trim(),
             active: entry.active !== false
         };
     });
@@ -1113,6 +1113,8 @@ function initNotebookPage() {
         return;
     }
 
+    initDropzones(modal);
+
     function renderNotebookList() {
         listEl.innerHTML = '';
 
@@ -1122,14 +1124,13 @@ function initNotebookPage() {
         }
 
         entries.forEach(function (entry, index) {
-            var title = entry.name || ('Not ' + (index + 1));
             var item = document.createElement('article');
             item.className = listItemClass(entry);
             item.innerHTML =
                 '<div class="posts-list-main">' +
                     '<span class="posts-list-date">' + escapeHtml(entry.date || '') + '</span>' +
-                    '<strong class="posts-list-title">' + escapeHtml(title) + '</strong>' +
-                    (entry.text ? '<p class="posts-list-excerpt">' + escapeHtml(entry.text) + '</p>' : '') +
+                    '<strong class="posts-list-title">' + escapeHtml(entry.image ? 'Görsel not' : 'Görsel yok') + '</strong>' +
+                    (entry.image ? '<p class="posts-list-excerpt">' + escapeHtml(entry.image) + '</p>' : '') +
                 '</div>' +
                 '<div class="posts-list-actions">' +
                     activeSwitchHtml('notebook', index, entry) +
@@ -1144,12 +1145,14 @@ function initNotebookPage() {
         editingIndex = typeof index === 'number' ? index : null;
         form.reset();
 
+        var dropzone = modal.querySelector('[data-dropzone]');
+        setDropzoneImage(dropzone, '');
+
         if (mode === 'edit' && editingIndex !== null && entries[editingIndex]) {
             var entry = entries[editingIndex];
             modalTitle.textContent = 'Not Düzenle';
-            form.name.value = entry.name || '';
             form.date.value = entry.date || '';
-            form.text.value = entry.text || '';
+            setDropzoneImage(dropzone, entry.image || '');
         } else {
             modalTitle.textContent = 'Not Ekle';
             form.date.value = todayDateTr();
@@ -1158,7 +1161,7 @@ function initNotebookPage() {
         modal.hidden = false;
         modal.setAttribute('aria-hidden', 'false');
         document.body.classList.add('admin-modal-open');
-        form.name.focus();
+        form.date.focus();
     }
 
     function closeModal() {
@@ -1199,7 +1202,7 @@ function initNotebookPage() {
                 return;
             }
 
-            var label = entry.name || entry.text || 'Bu not';
+            var label = entry.date || entry.image || 'Bu not';
 
             if (!window.confirm('“' + label + '” silinsin mi?')) {
                 return;
@@ -1227,17 +1230,16 @@ function initNotebookPage() {
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        var name = form.name.value.trim();
+        var image = form.image.value.trim();
 
-        if (!name) {
-            showToast('Not adı zorunludur.', true);
+        if (!image) {
+            showToast('Görsel zorunludur.', true);
             return;
         }
 
         var entryData = {
-            name: name,
             date: form.date.value.trim() || todayDateTr(),
-            text: form.text.value.trim()
+            image: image
         };
 
         var nextEntries = entries.slice();
@@ -1856,3 +1858,398 @@ function initSliderPage() {
         renderSliderList();
     });
 }
+
+function normalizeEvents(events) {
+    var usedSlugs = {};
+
+    return events.map(function (event) {
+        var title = String(event.title || '').trim();
+        var media = Array.isArray(event.media) ? event.media : [];
+
+        return {
+            slug: resolveSlug(event, title, usedSlugs),
+            title: title,
+            date: String(event.date || '').trim(),
+            location: String(event.location || '').trim(),
+            image: String(event.image || '').trim(),
+            note: String(event.note || '').trim(),
+            media: media.map(function (item) {
+                return {
+                    type: String(item.type || 'image').trim() === 'video' ? 'video' : 'image',
+                    url: String(item.url || '').trim()
+                };
+            }).filter(function (item) {
+                return item.url !== '';
+            }),
+            content: Array.isArray(event.content) ? event.content : lines(String(event.content || '')),
+            active: event.active !== false
+        };
+    });
+}
+
+function saveEventsToServer(past, upcoming) {
+    var body = new FormData();
+    body.append('section', 'events');
+    body.append('payload', JSON.stringify({
+        past: normalizeEvents(past),
+        upcoming: normalizeEvents(upcoming)
+    }));
+    body.append('csrf', window.ADMIN.csrf);
+
+    return fetch(window.ADMIN.saveUrl, {
+        method: 'POST',
+        body: body,
+        credentials: 'same-origin'
+    }).then(function (res) {
+        return res.json();
+    }).then(function (data) {
+        if (!data.ok) {
+            throw new Error(data.error || 'Kayıt başarısız.');
+        }
+
+        return data;
+    });
+}
+
+function initEventsPage() {
+    var page = document.querySelector('[data-events-page]');
+
+    if (!page) {
+        return;
+    }
+
+    var pastEvents = Array.isArray(window.ADMIN_EVENTS_PAST) ? window.ADMIN_EVENTS_PAST.slice() : [];
+    var upcomingEvents = Array.isArray(window.ADMIN_EVENTS_UPCOMING) ? window.ADMIN_EVENTS_UPCOMING.slice() : [];
+    var pastListEl = page.querySelector('[data-past-list]');
+    var upcomingListEl = page.querySelector('[data-upcoming-list]');
+    var modal = document.querySelector('[data-events-modal]');
+    var form = document.querySelector('[data-events-form]');
+    var modalTitle = document.querySelector('[data-events-modal-title]');
+    var saveBtn = document.querySelector('[data-events-save]');
+    var mediaListEl = form.querySelector('[data-events-media-list]');
+    var editingKind = null;
+    var editingIndex = null;
+
+    if (!pastListEl || !upcomingListEl || !modal || !form || !mediaListEl) {
+        return;
+    }
+
+    initDropzones(modal);
+
+    function publicBase() {
+        return String(window.ADMIN_PUBLIC_BASE || '').replace(/\/$/, '');
+    }
+
+    function renderEventsList(listEl, events, kind) {
+        listEl.innerHTML = '';
+
+        if (!events.length) {
+            listEl.innerHTML = '<p class="posts-list-empty">Henüz kayıt eklenmemiş.</p>';
+            return;
+        }
+
+        events.forEach(function (event, index) {
+            var meta = [event.date, event.location].filter(Boolean).join(' · ');
+            var item = document.createElement('article');
+            item.className = listItemClass(event);
+            item.innerHTML =
+                '<div class="posts-list-main">' +
+                    (meta ? '<span class="posts-list-date">' + escapeHtml(meta) + '</span>' : '') +
+                    '<strong class="posts-list-title">' + escapeHtml(event.title || 'Başlıksız etkinlik') + '</strong>' +
+                    (event.note ? '<p class="posts-list-excerpt">' + escapeHtml(event.note) + '</p>' : '') +
+                '</div>' +
+                '<div class="posts-list-actions">' +
+                    activeSwitchHtml(kind, index, event) +
+                    '<button type="button" class="btn btn-secondary btn-sm" data-events-edit="' + kind + ':' + index + '">Düzenle</button>' +
+                    '<button type="button" class="btn btn-danger btn-sm" data-events-delete="' + kind + ':' + index + '">Sil</button>' +
+                '</div>';
+            listEl.appendChild(item);
+        });
+    }
+
+    function renderMediaList(media) {
+        mediaListEl.innerHTML = '';
+
+        (media || []).forEach(function (item) {
+            if (item.type === 'video') {
+                addVideoRow(item.url || '');
+            } else {
+                addPhotoRow(item.url || '');
+            }
+        });
+    }
+
+    function addPhotoRow(path) {
+        var row = document.createElement('div');
+        row.className = 'media-gallery-item';
+        row.innerHTML =
+            '<div class="dropzone dropzone--compact" data-dropzone data-target="media-image" data-upload-folder="etkinlikler">' +
+                '<input type="hidden" name="media-image" value="' + escapeHtml(path || '') + '">' +
+                '<div class="dropzone-inner">' +
+                    (path ? '<img src="' + escapeHtml(publicBase() + '/' + path.replace(/^\//, '')) + '" alt="" class="dropzone-preview">' : '') +
+                    '<div class="dropzone-placeholder' + (path ? ' is-hidden' : '') + '">' +
+                        '<span class="dropzone-icon">⬆</span>' +
+                        '<p>Fotoğraf yükle</p>' +
+                    '</div>' +
+                '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-media-remove>Kaldır</button>';
+        mediaListEl.appendChild(row);
+        initDropzones(row);
+    }
+
+    function addVideoRow(url) {
+        var row = document.createElement('div');
+        row.className = 'media-gallery-item media-gallery-item--video';
+        row.innerHTML =
+            '<label class="admin-field" style="flex:1;margin:0;">' +
+                '<span class="admin-label">Video URL (YouTube / Vimeo)</span>' +
+                '<input class="admin-input" type="url" name="media-video" value="' + escapeHtml(url || '') + '" placeholder="https://www.youtube.com/watch?v=...">' +
+            '</label>' +
+            '<button type="button" class="btn btn-ghost btn-sm" data-media-remove>Kaldır</button>';
+        mediaListEl.appendChild(row);
+    }
+
+    function collectMedia() {
+        var media = [];
+
+        mediaListEl.querySelectorAll('.media-gallery-item').forEach(function (row) {
+            var videoInput = row.querySelector('input[name="media-video"]');
+
+            if (videoInput) {
+                var videoUrl = String(videoInput.value || '').trim();
+
+                if (videoUrl !== '') {
+                    media.push({ type: 'video', url: videoUrl });
+                }
+
+                return;
+            }
+
+            var imageInput = row.querySelector('input[name="media-image"]');
+            var imageUrl = imageInput ? String(imageInput.value || '').trim() : '';
+
+            if (imageUrl !== '') {
+                media.push({ type: 'image', url: imageUrl });
+            }
+        });
+
+        return media;
+    }
+
+    function openModal(kind, mode, index) {
+        editingKind = kind;
+        editingIndex = typeof index === 'number' ? index : null;
+        form.reset();
+        renderMediaList([]);
+
+        var dropzone = modal.querySelector('[data-dropzone]');
+        setDropzoneImage(dropzone, '');
+
+        var source = kind === 'past' ? pastEvents : upcomingEvents;
+
+        if (mode === 'edit' && editingIndex !== null && source[editingIndex]) {
+            var event = source[editingIndex];
+            modalTitle.textContent = kind === 'past' ? 'Program Düzenle' : 'Duyuru Düzenle';
+            form.title.value = event.title || '';
+            form.date.value = event.date || '';
+            form.location.value = event.location || '';
+            form.note.value = event.note || '';
+            form.content.value = Array.isArray(event.content) ? event.content.join('\n') : (event.content || '');
+            setDropzoneImage(dropzone, event.image || '');
+            renderMediaList(event.media || []);
+        } else {
+            modalTitle.textContent = kind === 'past' ? 'Program Ekle' : 'Duyuru Ekle';
+        }
+
+        modal.hidden = false;
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('admin-modal-open');
+        form.title.focus();
+    }
+
+    function closeModal() {
+        modal.hidden = true;
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('admin-modal-open');
+        editingKind = null;
+        editingIndex = null;
+    }
+
+    function handleListClick(e, kind, events, renderList) {
+        var editBtn = e.target.closest('[data-events-edit]');
+        var deleteBtn = e.target.closest('[data-events-delete]');
+
+        if (editBtn) {
+            var parts = String(editBtn.getAttribute('data-events-edit')).split(':');
+            openModal(parts[0], 'edit', parseInt(parts[1], 10));
+            return;
+        }
+
+        if (deleteBtn) {
+            var deleteParts = String(deleteBtn.getAttribute('data-events-delete')).split(':');
+            var deleteIndex = parseInt(deleteParts[1], 10);
+            var event = events[deleteIndex];
+
+            if (!event) {
+                return;
+            }
+
+            if (!window.confirm('“' + (event.title || 'Bu kayıt') + '” silinsin mi?')) {
+                return;
+            }
+
+            events.splice(deleteIndex, 1);
+            saveBtn.disabled = true;
+
+            saveEventsToServer(pastEvents, upcomingEvents)
+                .then(function (data) {
+                    if (kind === 'past') {
+                        pastEvents = normalizeEvents(pastEvents);
+                        window.ADMIN_EVENTS_PAST = pastEvents.slice();
+                    } else {
+                        upcomingEvents = normalizeEvents(upcomingEvents);
+                        window.ADMIN_EVENTS_UPCOMING = upcomingEvents.slice();
+                    }
+                    renderList();
+                    showToast(data.message || 'Silindi.');
+                })
+                .catch(function (err) {
+                    events.splice(deleteIndex, 0, event);
+                    showToast(err.message, true);
+                })
+                .finally(function () {
+                    saveBtn.disabled = false;
+                });
+        }
+    }
+
+    page.querySelector('[data-past-add]').addEventListener('click', function () {
+        openModal('past', 'add');
+    });
+
+    page.querySelector('[data-upcoming-add]').addEventListener('click', function () {
+        openModal('upcoming', 'add');
+    });
+
+    modal.querySelectorAll('[data-events-modal-close]').forEach(function (btn) {
+        btn.addEventListener('click', closeModal);
+    });
+
+    form.querySelector('[data-events-add-photo]').addEventListener('click', function () {
+        addPhotoRow('');
+    });
+
+    form.querySelector('[data-events-add-video]').addEventListener('click', function () {
+        addVideoRow('');
+    });
+
+    mediaListEl.addEventListener('click', function (e) {
+        var removeBtn = e.target.closest('[data-media-remove]');
+
+        if (removeBtn) {
+            var row = removeBtn.closest('.media-gallery-item');
+
+            if (row) {
+                row.remove();
+            }
+        }
+    });
+
+    pastListEl.addEventListener('click', function (e) {
+        handleListClick(e, 'past', pastEvents, function () {
+            renderEventsList(pastListEl, pastEvents, 'past');
+        });
+    });
+
+    upcomingListEl.addEventListener('click', function (e) {
+        handleListClick(e, 'upcoming', upcomingEvents, function () {
+            renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
+        });
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        var targetEvents = editingKind === 'past' ? pastEvents : upcomingEvents;
+        var eventData = {
+            slug: editingIndex !== null && targetEvents[editingIndex] ? targetEvents[editingIndex].slug : '',
+            title: String(form.title.value || '').trim(),
+            date: String(form.date.value || '').trim(),
+            location: String(form.location.value || '').trim(),
+            image: String(form.image.value || '').trim(),
+            note: String(form.note.value || '').trim(),
+            media: collectMedia(),
+            content: lines(String(form.content.value || '')),
+            active: editingIndex !== null && targetEvents[editingIndex] ? targetEvents[editingIndex].active !== false : true
+        };
+
+        if (!eventData.title) {
+            showToast('Başlık gerekli.', true);
+            return;
+        }
+
+        var nextPast = pastEvents.slice();
+        var nextUpcoming = upcomingEvents.slice();
+
+        if (editingKind === 'past') {
+            if (editingIndex !== null) {
+                nextPast[editingIndex] = eventData;
+            } else {
+                nextPast.push(eventData);
+            }
+        } else if (editingKind === 'upcoming') {
+            if (editingIndex !== null) {
+                nextUpcoming[editingIndex] = eventData;
+            } else {
+                nextUpcoming.push(eventData);
+            }
+        }
+
+        saveBtn.disabled = true;
+
+        saveEventsToServer(nextPast, nextUpcoming)
+            .then(function (data) {
+                pastEvents = normalizeEvents(nextPast);
+                upcomingEvents = normalizeEvents(nextUpcoming);
+                window.ADMIN_EVENTS_PAST = pastEvents.slice();
+                window.ADMIN_EVENTS_UPCOMING = upcomingEvents.slice();
+                renderEventsList(pastListEl, pastEvents, 'past');
+                renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
+                closeModal();
+                showToast(data.message || 'Kaydedildi.');
+            })
+            .catch(function (err) {
+                showToast(err.message, true);
+            })
+            .finally(function () {
+                saveBtn.disabled = false;
+            });
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !modal.hidden) {
+            closeModal();
+        }
+    });
+
+    renderEventsList(pastListEl, pastEvents, 'past');
+    renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
+
+    setupActiveToggle(pastListEl, 'past', function () { return pastEvents; }, function () {
+        return saveEventsToServer(pastEvents, upcomingEvents);
+    }, function () {
+        pastEvents = normalizeEvents(pastEvents);
+        window.ADMIN_EVENTS_PAST = pastEvents.slice();
+        renderEventsList(pastListEl, pastEvents, 'past');
+    });
+
+    setupActiveToggle(upcomingListEl, 'upcoming', function () { return upcomingEvents; }, function () {
+        return saveEventsToServer(pastEvents, upcomingEvents);
+    }, function () {
+        upcomingEvents = normalizeEvents(upcomingEvents);
+        window.ADMIN_EVENTS_UPCOMING = upcomingEvents.slice();
+        renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
+    });
+}
+

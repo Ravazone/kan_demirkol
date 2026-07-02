@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/data.php';
+require_once __DIR__ . '/includes/share.php';
 
 $slug = trim($_GET['slug'] ?? '');
 $work = $slug !== '' ? getWorkBySlug($slug) : null;
@@ -18,7 +19,9 @@ include __DIR__ . '/includes/header.php';
 
 <section class="page-section">
     <div class="page-inner">
-        <a href="<?php echo route('works'); ?>" class="back-link">← ESERLERİME DÖN</a>
+        <a href="<?php echo route('works'); ?>" class="back-link">← YAYINLARA DÖN</a>
+
+        <?php render_share_buttons($work['title']); ?>
 
         <article class="work-detail">
             <div class="work-detail-cover">

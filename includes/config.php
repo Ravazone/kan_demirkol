@@ -72,12 +72,17 @@ function route(string $name = 'home', ?string $param = null): string
         return $base . '/oneriler/kitap/' . rawurlencode($param);
     }
 
+    if ($name === 'event' && $param !== null && $param !== '') {
+        return $base . '/etkinlikler/' . rawurlencode($param);
+    }
+
     $paths = [
         'home'     => '',
         'about'    => '/hakkimda',
         'posts'    => '/yazilar',
         'works'    => '/eserlerim',
         'notebook' => '/defterimden',
+        'events'   => '/etkinlikler',
         'recommendations' => '/oneriler',
         'contact'  => '/iletisim',
     ];

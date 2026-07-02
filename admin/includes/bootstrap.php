@@ -37,7 +37,7 @@ function admin_url(string $path = ''): string
         return admin_route($legacy[$path]);
     }
 
-    return admin_base() . '/' . ltrim($path, '/');
+    return admin_base() === '' ? '/' . ltrim($path, '/') : admin_base() . '/' . ltrim($path, '/');
 }
 
 function admin_asset(string $path): string
@@ -48,13 +48,28 @@ function admin_asset(string $path): string
 function site_public_url(string $path = ''): string
 {
     $config = admin_config();
-    $base = rtrim($config['site_url'] ?? '../', '/');
+    $base = trim((string) ($config['site_url'] ?? ''));
+
+    if ($base === '' || $base === '/') {
+        if (admin_is_subdomain_host()) {
+            $host = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+            $host = preg_replace('/:\d+$/', '', $host) ?? $host;
+            $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+            $mainHost = preg_replace('/^admin\./i', '', $host);
+            $base = $scheme . '://' . $mainHost;
+        } else {
+            $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/admin')), '/');
+            $base = $base === '' || $base === '.' ? '' : $base;
+        }
+    }
+
+    $base = rtrim($base, '/');
 
     if ($path === '') {
         return $base === '' ? '/' : $base . '/';
     }
 
-    return $base . '/' . ltrim($path, '/');
+    return ($base === '' ? '' : $base) . '/' . ltrim($path, '/');
 }
 
 function admin_csrf_token(): string

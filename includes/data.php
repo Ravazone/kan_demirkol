@@ -19,6 +19,8 @@ $allWorks = filter_active_items(load_json('works', []));
 $notebookEntries = filter_active_items(load_json('notebook', []));
 $filmRecommendations = filter_active_items(load_json('films', []));
 $bookRecommendations = filter_active_items(load_json('books', []));
+$pastEvents = filter_active_items(load_json('events_past', []));
+$upcomingEvents = filter_active_items(load_json('events_upcoming', []));
 $contactInfo = load_json('contact', []);
 $footerSettings = load_json('footer', []);
 
@@ -268,6 +270,37 @@ function filmUrl(array $film): string
 function bookUrl(array $book): string
 {
     return route('book', $book['slug']);
+}
+
+function getEventBySlug(string $slug): ?array
+{
+    global $pastEvents, $upcomingEvents;
+
+    foreach (array_merge($pastEvents, $upcomingEvents) as $event) {
+        if (($event['slug'] ?? '') === $slug) {
+            return $event;
+        }
+    }
+
+    return null;
+}
+
+function eventUrl(array $event): string
+{
+    return route('event', $event['slug']);
+}
+
+function event_category_label(array $event): string
+{
+    global $pastEvents;
+
+    foreach ($pastEvents as $pastEvent) {
+        if (($pastEvent['slug'] ?? '') === ($event['slug'] ?? '')) {
+            return 'Geçmiş Program';
+        }
+    }
+
+    return 'Gelecek Program / Duyuru';
 }
 
 require_once __DIR__ . '/analytics.php';

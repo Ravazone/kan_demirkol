@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS `visit_stats`;
 DROP TABLE IF EXISTS `site_settings`;
 DROP TABLE IF EXISTS `books`;
 DROP TABLE IF EXISTS `films`;
+DROP TABLE IF EXISTS `events`;
 DROP TABLE IF EXISTS `notebook_entries`;
 DROP TABLE IF EXISTS `works`;
 DROP TABLE IF EXISTS `posts`;
@@ -76,9 +77,8 @@ CREATE TABLE `works` (
 
 CREATE TABLE `notebook_entries` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `name` VARCHAR(255) NOT NULL DEFAULT '',
   `date` VARCHAR(32) NOT NULL DEFAULT '',
-  `text` TEXT NULL,
+  `image` VARCHAR(512) NOT NULL DEFAULT '',
   `active` TINYINT(1) NOT NULL DEFAULT 1,
   `sort_order` INT NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`)
@@ -120,6 +120,23 @@ CREATE TABLE `books` (
   UNIQUE KEY `slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `events` (
+  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `category` VARCHAR(16) NOT NULL DEFAULT 'past',
+  `slug` VARCHAR(191) NOT NULL,
+  `title` VARCHAR(255) NOT NULL,
+  `date` VARCHAR(32) NOT NULL DEFAULT '',
+  `location` VARCHAR(255) NOT NULL DEFAULT '',
+  `image` VARCHAR(512) NOT NULL DEFAULT '',
+  `note` TEXT NULL,
+  `media` JSON NOT NULL,
+  `content` JSON NOT NULL,
+  `active` TINYINT(1) NOT NULL DEFAULT 1,
+  `sort_order` INT NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `slug_category` (`slug`, `category`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `site_settings` (
   `setting_key` VARCHAR(64) NOT NULL,
   `setting_value` JSON NOT NULL,
@@ -147,12 +164,6 @@ INSERT INTO `posts` (`slug`, `date`, `title`, `excerpt`, `image`, `image_alt`, `
 INSERT INTO `works` (`slug`, `title`, `genre`, `year`, `cover`, `desc`, `publisher`, `pages`, `isbn`, `quote`, `content`, `active`, `sort_order`) VALUES ('golgenin-dili', 'GÖLGENİN DİLİ', 'Roman', '2023', 'assets/images/book-cover.jpg', 'İnsan bazen kendini anlatacak bir dil arar. Bazen de susacak bir yer. Gölgenin Dili, içimizdeki konuşulmamış cümlelerin peşine düşen bir adamın hikâyesi.', 'Kara Kitaplar', 248, '978-975-000-001-1', 'İnsan bazen kendini anlatacak bir dil arar. Bazen de susacak bir yer.', '["Emre, kırkına yaklaşırken geçmişinin izlerini silmek için İstanbul\'dan küçük bir sahil kasabasına taşınır. Yeni evinde eski bir daktilo ve üzerinde isim yazmayan bir mektup bulur.","Gölgenin Dili, bir adamın içindeki sessizliği dinleme çabasını anlatır. Her bölüm, gece ve gündüz arasında gidip gelen bir şehirde geçer; yağmur, liman ışıkları ve unutulmuş cümleler eşlik eder.","Roman; hafıza, yalnızlık ve kelimelerin insanı hem özgürleştiren hem de mahkûm eden gücü üzerine yazılmış bir yolculuktur."]', 1, 0);
 INSERT INTO `works` (`slug`, `title`, `genre`, `year`, `cover`, `desc`, `publisher`, `pages`, `isbn`, `quote`, `content`, `active`, `sort_order`) VALUES ('sessiz-sehir', 'SESSİZ ŞEHİR', 'Öykü', '2021', 'assets/images/book-cover.jpg', 'Yağmurlu bir kasabada geçen on iki öykü. Her biri, duyulmayan bir sesin izini sürer.', 'Kara Kitaplar', 176, '978-975-000-002-8', 'Bazı şehirler konuşmaz; sadece dinler.', '["Sessiz Şehir, yağmurlu bir kasabada geçen on iki öyküden oluşur. Her öykü, farklı bir karakterin gecesiyle başlar ve sabaha doğru sessizliğe teslim olur.","Terk edilmiş sinema salonları, gece nöbeti tutan bekçiler, son otobüsü kaçıran yabancılar ve pencereden şehre bakan çocuklar bu kitabın sessiz kahramanlarıdır.","Öyküler; kayıp, bekleiş ve duyulmayan cümlelerin ağırlığını taşır. Her biri kısa ama derin bir nefes gibidir."]', 1, 1);
 INSERT INTO `works` (`slug`, `title`, `genre`, `year`, `cover`, `desc`, `publisher`, `pages`, `isbn`, `quote`, `content`, `active`, `sort_order`) VALUES ('karanliga-notlar', 'KARANLIĞA NOTLAR', 'Deneme', '2019', 'assets/images/book-cover.jpg', 'Yazmak, gözlemlemek ve susmak üzerine kısa denemeler. Gece yarısı yazılmış notlar gibi.', 'Kara Kitaplar', 128, '978-975-000-003-5', 'Karanlık, kelimelerin en dürüst olduğu yerdir.', '["Karanlığa Notlar, yazarın yıllar boyunca tuttuğu defterlerden derlenmiş kısa denemelerden oluşur. Yazmak, okumak, susmak ve gözlemlemek üzerine düşünceler.","Her deneme bir gece yarısı notu gibi yazılmıştır: kısa, yoğun ve kişisel. Şehir ışıkları, boş sokaklar, eski kitaplar ve daktilonun sesi bu sayfalarda sık sık belirir.","Bu kitap, söylenmemiş cümlelere yer açmak için yazıldı."]', 1, 2);
-INSERT INTO `notebook_entries` (`name`, `date`, `text`, `active`, `sort_order`) VALUES ('', '18.06.2024', 'Bugün hiçbir şey yazmadım. Ama çok şey dinledim. Bazen dinlemek de yazmaktır.', 1, 0);
-INSERT INTO `notebook_entries` (`name`, `date`, `text`, `active`, `sort_order`) VALUES ('', '10.06.2024', 'Pencereden bakan kedinin gözünde tüm şehir sığıyordu. Ona imreniyorum.', 1, 1);
-INSERT INTO `notebook_entries` (`name`, `date`, `text`, `active`, `sort_order`) VALUES ('', '02.06.2024', 'Eski bir mektup buldum. Gönderilmemiş. Belki de en dürüst olanlar gönderilmeyenlerdir.', 1, 2);
-INSERT INTO `notebook_entries` (`name`, `date`, `text`, `active`, `sort_order`) VALUES ('', '25.05.2024', 'Kahve soğudu. Cümle ısındı. Bu denge bazen tüm günü kurtarır.', 1, 3);
-INSERT INTO `notebook_entries` (`name`, `date`, `text`, `active`, `sort_order`) VALUES ('', '14.05.2024', 'Yağmur yağınca sokaklar farklı kokar. Toprak ve nostalji. İkisi de ıslak.', 1, 4);
-INSERT INTO `notebook_entries` (`name`, `date`, `text`, `active`, `sort_order`) VALUES ('', '03.05.2024', 'Bir okur yazmış: "Sizin cümlelerinizde kendimi kaybettim." Kaybolmak bazen en güzel rastlantıdır.', 1, 5);
 INSERT INTO `films` (`slug`, `title`, `director`, `year`, `country`, `duration`, `image`, `note`, `quote`, `content`, `active`, `sort_order`) VALUES ('casablanca', 'Casablanca', 'Michael Curtiz', '1942', 'ABD', '102 dk', 'assets/images/oneriler/casablanca.jpg', 'Ayrılık ve seçim üzerine sinemanın en sessiz vedalarından biri. Bazı şehirler, bazı geceler insanı değiştirir.', 'Bu güzel bir dostluğun başlangıcı olabilir.', '["Savaş yıllarında Marakeş\'te geçen Casablanca, aşk ile idealizm arasında kalan bir adamın hikâyesini anlatır. Rick\'in barı, kayıp ruhların buluştuğu bir limandır.","Film, büyük aşkın kişisel mutluluktan daha ağır basabileceğini gösterir. Siyah-beyaz görüntüler, gölgeler ve vedalar sinemanın en unutulmaz anlarından birini yaratır.","Her izleyişte farklı bir cümle yakalarsınız — tıpkı iyi bir kitapta olduğu gibi."]', 1, 0);
 INSERT INTO `films` (`slug`, `title`, `director`, `year`, `country`, `duration`, `image`, `note`, `quote`, `content`, `active`, `sort_order`) VALUES ('blade-runner', 'Blade Runner', 'Ridley Scott', '1982', 'ABD / İngiltere', '117 dk', 'assets/images/oneriler/blade-runner.jpg', 'Yağmurlu bir gelecekte insan olmak ne demek? Her izleyişte farklı bir cümle yakalarsınız.', 'Tüm o anlar zaman içinde yağmur gibi kaybolacak.', '["2019 yılında geçmesi planlanan distopik Los Angeles, yağmur altında parlayan reklam panoları ve kalabalık sokaklarla doludur.","Deckard, kaçak replikantları avlarken insan ile makine arasındaki çizginin bulanıklaştığını keşfeder. Film, hafıza, kimlik ve ölümlülük üzerine sorular sorar.","Görsel şiir gibi bir filmdir; her kare bir fotoğraf roman sayfası gibidir."]', 1, 1);
 INSERT INTO `films` (`slug`, `title`, `director`, `year`, `country`, `duration`, `image`, `note`, `quote`, `content`, `active`, `sort_order`) VALUES ('in-the-mood-for-love', 'In the Mood for Love', 'Wong Kar-wai', '2000', 'Hong Kong', '98 dk', 'assets/images/oneriler/in-the-mood.jpg', 'Söylenmeyen kelimelerin filmi. Dar koridorlar, yavaş adımlar ve suskun bir aşk.', 'Bir şeyi yaşayamadıysan, onu hayal etmek de bir başlangıçtır.', '["1962 Hong Kong\'unda iki komşu, eşlerinin sadakatsizliğini fark ettikçe birbirlerine yaklaşır. Ama yakınlık, söylenmeyen kelimelerle sınırlı kalır.","Dar koridorlar, dar elbiseler, yavaş adımlar ve Nat King Cole\'un sesi filmi bir rüyaya dönüştürür.","Suskun bir aşk hikâyesi — kelimelerin yetmediği yerde müzik ve renk konuşur."]', 1, 2);

@@ -34,6 +34,8 @@ function db_load(string $name): ?array
         'notebook' => db_load_notebook($pdo),
         'films' => db_load_films($pdo),
         'books' => db_load_books($pdo),
+        'events_past' => db_load_events($pdo, 'past'),
+        'events_upcoming' => db_load_events($pdo, 'upcoming'),
         'home', 'about', 'contact', 'footer' => db_load_setting($pdo, $name),
         'analytics' => db_load_analytics($pdo),
         default => null,
@@ -59,6 +61,8 @@ function db_save(string $name, array $data): bool
         'notebook' => db_save_notebook($pdo, $data),
         'films' => db_save_films($pdo, $data),
         'books' => db_save_books($pdo, $data),
+        'events_past' => db_save_events($pdo, $data, 'past'),
+        'events_upcoming' => db_save_events($pdo, $data, 'upcoming'),
         'home', 'about', 'contact', 'footer' => db_save_setting($pdo, $name, $data),
         'analytics' => db_save_analytics($pdo, $data),
         default => false,
@@ -229,13 +233,14 @@ function db_save_works(PDO $pdo, array $works): bool
 
 function db_load_notebook(PDO $pdo): array
 {
-    $rows = $pdo->query('SELECT name, date, text, active FROM notebook_entries ORDER BY sort_order ASC, id ASC')->fetchAll();
+    db_ensure_notebook_image_column($pdo);
+
+    $rows = $pdo->query('SELECT date, image, active FROM notebook_entries ORDER BY sort_order ASC, id ASC')->fetchAll();
 
     return array_map(static function (array $row): array {
         return [
-            'name' => $row['name'] ?? '',
             'date' => $row['date'] ?? '',
-            'text' => $row['text'] ?? '',
+            'image' => $row['image'] ?? '',
             'active' => db_row_bool($row['active']),
         ];
     }, $rows);
@@ -243,16 +248,47 @@ function db_load_notebook(PDO $pdo): array
 
 function db_save_notebook(PDO $pdo, array $entries): bool
 {
+    db_ensure_notebook_image_column($pdo);
+
     return db_save_collection($pdo, 'notebook_entries', $entries, static function (PDO $pdo, int $i, array $entry): void {
-        $stmt = $pdo->prepare('INSERT INTO notebook_entries (name, date, text, active, sort_order) VALUES (?, ?, ?, ?, ?)');
+        $stmt = $pdo->prepare('INSERT INTO notebook_entries (date, image, active, sort_order) VALUES (?, ?, ?, ?)');
         $stmt->execute([
-            $entry['name'] ?? '',
             $entry['date'] ?? '',
-            $entry['text'] ?? '',
+            $entry['image'] ?? '',
             db_active_flag($entry),
             $i,
         ]);
     });
+}
+
+function db_ensure_notebook_image_column(PDO $pdo): void
+{
+    static $checked = false;
+
+    if ($checked) {
+        return;
+    }
+
+    $checked = true;
+
+    try {
+        $pdo->query('SELECT image FROM notebook_entries LIMIT 1');
+    } catch (Throwable) {
+        try {
+            $pdo->exec("ALTER TABLE notebook_entries ADD COLUMN image VARCHAR(512) NOT NULL DEFAULT '' AFTER date");
+        } catch (Throwable $e) {
+            db_set_last_error('notebook_entries migration: ' . $e->getMessage());
+        }
+    }
+
+    foreach (['name', 'text'] as $legacyColumn) {
+        try {
+            $pdo->query('SELECT ' . $legacyColumn . ' FROM notebook_entries LIMIT 1');
+            $pdo->exec('ALTER TABLE notebook_entries DROP COLUMN `' . $legacyColumn . '`');
+        } catch (Throwable) {
+            // Column already removed or unavailable.
+        }
+    }
 }
 
 function db_load_films(PDO $pdo): array
@@ -337,6 +373,112 @@ function db_save_books(PDO $pdo, array $books): bool
             $i,
         ]);
     });
+}
+
+function db_ensure_events_table(PDO $pdo): void
+{
+    static $checked = false;
+
+    if ($checked) {
+        return;
+    }
+
+    $checked = true;
+
+    try {
+        $pdo->query('SELECT id FROM events LIMIT 1');
+    } catch (Throwable) {
+        try {
+            $pdo->exec(
+                "CREATE TABLE IF NOT EXISTS `events` (
+                  `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                  `category` VARCHAR(16) NOT NULL DEFAULT 'past',
+                  `slug` VARCHAR(191) NOT NULL,
+                  `title` VARCHAR(255) NOT NULL,
+                  `date` VARCHAR(32) NOT NULL DEFAULT '',
+                  `location` VARCHAR(255) NOT NULL DEFAULT '',
+                  `image` VARCHAR(512) NOT NULL DEFAULT '',
+                  `note` TEXT NULL,
+                  `media` JSON NOT NULL,
+                  `content` JSON NOT NULL,
+                  `active` TINYINT(1) NOT NULL DEFAULT 1,
+                  `sort_order` INT NOT NULL DEFAULT 0,
+                  PRIMARY KEY (`id`),
+                  UNIQUE KEY `slug_category` (`slug`, `category`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+            );
+        } catch (Throwable $e) {
+            db_set_last_error('events migration: ' . $e->getMessage());
+        }
+    }
+}
+
+function db_load_events(PDO $pdo, string $category): array
+{
+    db_ensure_events_table($pdo);
+
+    $stmt = $pdo->prepare('SELECT slug, title, date, location, image, note, media, content, active FROM events WHERE category = ? ORDER BY sort_order ASC, id ASC');
+    $stmt->execute([$category]);
+    $rows = $stmt->fetchAll();
+
+    return array_map(static function (array $row): array {
+        return [
+            'slug' => $row['slug'],
+            'title' => $row['title'],
+            'date' => $row['date'] ?? '',
+            'location' => $row['location'] ?? '',
+            'image' => $row['image'] ?? '',
+            'note' => $row['note'] ?? '',
+            'media' => db_decode_json($row['media'], []),
+            'content' => db_decode_json($row['content'], []),
+            'active' => db_row_bool($row['active']),
+        ];
+    }, $rows);
+}
+
+function db_save_events(PDO $pdo, array $events, string $category): bool
+{
+    db_ensure_events_table($pdo);
+
+    try {
+        $pdo->beginTransaction();
+        $delete = $pdo->prepare('DELETE FROM events WHERE category = ?');
+        $delete->execute([$category]);
+
+        $stmt = $pdo->prepare('INSERT INTO events (category, slug, title, date, location, image, note, media, content, active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+
+        foreach (array_values($events) as $i => $event) {
+            if (!is_array($event)) {
+                continue;
+            }
+
+            $stmt->execute([
+                $category,
+                $event['slug'],
+                $event['title'] ?? '',
+                $event['date'] ?? '',
+                $event['location'] ?? '',
+                $event['image'] ?? '',
+                $event['note'] ?? '',
+                json_encode($event['media'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                json_encode($event['content'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+                db_active_flag($event),
+                $i,
+            ]);
+        }
+
+        $pdo->commit();
+
+        return true;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        db_set_last_error('events/' . $category . ': ' . $e->getMessage());
+
+        return false;
+    }
 }
 
 function db_save_collection(PDO $pdo, string $table, array $items, callable $inserter): bool
