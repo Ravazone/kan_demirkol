@@ -387,6 +387,7 @@ function db_ensure_events_table(PDO $pdo): void
 
     try {
         $pdo->query('SELECT id FROM events LIMIT 1');
+        db_ensure_events_entry_type_column($pdo);
     } catch (Throwable) {
         try {
             $pdo->exec(
@@ -413,11 +414,24 @@ function db_ensure_events_table(PDO $pdo): void
     }
 }
 
+function db_ensure_events_entry_type_column(PDO $pdo): void
+{
+    try {
+        $pdo->query('SELECT entry_type FROM events LIMIT 1');
+    } catch (Throwable) {
+        try {
+            $pdo->exec("ALTER TABLE events ADD COLUMN entry_type VARCHAR(20) NOT NULL DEFAULT 'event' AFTER note");
+        } catch (Throwable) {
+            // column may already exist
+        }
+    }
+}
+
 function db_load_events(PDO $pdo, string $category): array
 {
     db_ensure_events_table($pdo);
 
-    $stmt = $pdo->prepare('SELECT slug, title, date, location, image, note, media, content, active FROM events WHERE category = ? ORDER BY sort_order ASC, id ASC');
+    $stmt = $pdo->prepare('SELECT slug, title, date, location, image, note, entry_type, media, content, active FROM events WHERE category = ? ORDER BY sort_order ASC, id ASC');
     $stmt->execute([$category]);
     $rows = $stmt->fetchAll();
 
@@ -429,6 +443,7 @@ function db_load_events(PDO $pdo, string $category): array
             'location' => $row['location'] ?? '',
             'image' => $row['image'] ?? '',
             'note' => $row['note'] ?? '',
+            'entry_type' => ($row['entry_type'] ?? '') === 'announcement' ? 'announcement' : 'event',
             'media' => db_decode_json($row['media'], []),
             'content' => db_decode_json($row['content'], []),
             'active' => db_row_bool($row['active']),
@@ -445,7 +460,7 @@ function db_save_events(PDO $pdo, array $events, string $category): bool
         $delete = $pdo->prepare('DELETE FROM events WHERE category = ?');
         $delete->execute([$category]);
 
-        $stmt = $pdo->prepare('INSERT INTO events (category, slug, title, date, location, image, note, media, content, active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+        $stmt = $pdo->prepare('INSERT INTO events (category, slug, title, date, location, image, note, entry_type, media, content, active, sort_order) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
 
         foreach (array_values($events) as $i => $event) {
             if (!is_array($event)) {
@@ -460,6 +475,7 @@ function db_save_events(PDO $pdo, array $events, string $category): bool
                 $event['location'] ?? '',
                 $event['image'] ?? '',
                 $event['note'] ?? '',
+                ($event['entry_type'] ?? '') === 'announcement' ? 'announcement' : 'event',
                 json_encode($event['media'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 json_encode($event['content'] ?? [], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
                 db_active_flag($event),

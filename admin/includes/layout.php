@@ -32,7 +32,7 @@ function admin_render_header(string $title, string $active = ''): void
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;500;600&family=Libre+Baskerville:ital@0;1&family=Special+Elite&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo admin_asset('css/admin.css'); ?>?v=13">
+    <link rel="stylesheet" href="<?php echo admin_asset('css/admin.css'); ?>?v=14">
 </head>
 <body class="admin-body">
 <div class="admin-app">
@@ -98,7 +98,7 @@ function admin_render_footer(): void
         saveUrl: <?php echo json_encode(admin_route('api.save'), JSON_UNESCAPED_UNICODE); ?>
     };
 </script>
-<script src="<?php echo admin_asset('js/admin.js'); ?>?v=17"></script>
+<script src="<?php echo admin_asset('js/admin.js'); ?>?v=20"></script>
 </body>
 </html>
     <?php

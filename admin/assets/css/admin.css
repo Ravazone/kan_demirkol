@@ -745,6 +745,45 @@ body {
     overflow: hidden;
 }
 
+.posts-list-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+}
+
+.admin-tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.56rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.22rem 0.45rem;
+    border: 1px solid rgba(58, 46, 34, 0.18);
+    color: var(--admin-ink);
+    background: rgba(255, 248, 235, 0.55);
+}
+
+.admin-tag--type {
+    background: rgba(58, 46, 34, 0.08);
+}
+
+.admin-tag--timing {
+    background: rgba(255, 248, 235, 0.75);
+}
+
+.admin-tag--past {
+    color: var(--admin-muted);
+    border-color: rgba(58, 46, 34, 0.12);
+}
+
+.posts-list-actions .btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
 .posts-list-actions {
     display: flex;
     flex-shrink: 0;

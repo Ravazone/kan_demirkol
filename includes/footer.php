@@ -20,6 +20,6 @@
             <span class="ravazone-stamp-inner">Created by Ravazone</span>
         </a>
     </footer>
-    <script src="<?php echo asset('js/main.js'); ?>?v=6"></script>
+    <script src="<?php echo asset('js/main.js'); ?>?v=8"></script>
 </body>
 </html>

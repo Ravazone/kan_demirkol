@@ -30,7 +30,7 @@ $currentPage = $currentPage ?? 'home';
 
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Josefin+Sans:wght@300;400;500&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
 
-    <link rel="stylesheet" href="<?php echo asset('style/style.css'); ?>?v=122">
+    <link rel="stylesheet" href="<?php echo asset('style/style.css'); ?>?v=137">
 
 </head>
 

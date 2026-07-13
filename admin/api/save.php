@@ -277,6 +277,9 @@ if ($section === 'events') {
         $event['media'] = is_array($event['media'] ?? null) ? $event['media'] : [];
         $event['content'] = is_array($event['content'] ?? null) ? $event['content'] : [];
         $event['active'] = item_is_active($event);
+        $event['entry_type'] = in_array($event['entry_type'] ?? '', ['event', 'announcement'], true)
+            ? $event['entry_type']
+            : 'event';
     }
     unset($event);
 
@@ -295,6 +298,9 @@ if ($section === 'events') {
         $event['media'] = is_array($event['media'] ?? null) ? $event['media'] : [];
         $event['content'] = is_array($event['content'] ?? null) ? $event['content'] : [];
         $event['active'] = item_is_active($event);
+        $event['entry_type'] = in_array($event['entry_type'] ?? '', ['event', 'announcement'], true)
+            ? $event['entry_type']
+            : 'announcement';
     }
     unset($event);
 

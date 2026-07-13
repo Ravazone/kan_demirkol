@@ -417,6 +417,20 @@ function escapeHtml(text) {
         .replace(/"/g, '&quot;');
 }
 
+function formFieldValue(form, name) {
+    if (!form || !form.elements) {
+        return '';
+    }
+
+    var field = form.elements.namedItem(name);
+
+    if (!field) {
+        return '';
+    }
+
+    return String(field.value || '').trim();
+}
+
 function normalizePosts(posts) {
     var usedSlugs = {};
 
@@ -853,7 +867,7 @@ function initPostsPage() {
             title: title,
             date: form.date.value.trim() || todayDateTr(),
             excerpt: form.excerpt.value.trim(),
-            image: form.image.value.trim(),
+            image: formFieldValue(form, 'image'),
             content: lines(form.content.value)
         };
 
@@ -1230,7 +1244,7 @@ function initNotebookPage() {
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        var image = form.image.value.trim();
+        var image = formFieldValue(form, 'image');
 
         if (!image) {
             showToast('Görsel zorunludur.', true);
@@ -1820,7 +1834,7 @@ function initSliderPage() {
         var slideData = {
             title: title,
             subtitle: form.subtitle.value.trim(),
-            image: form.image.value.trim(),
+            image: formFieldValue(form, 'image'),
             post_slug: form.post_slug.value.trim()
         };
 
@@ -1865,6 +1879,7 @@ function normalizeEvents(events) {
     return events.map(function (event) {
         var title = String(event.title || '').trim();
         var media = Array.isArray(event.media) ? event.media : [];
+        var entryType = String(event.entry_type || '').trim();
 
         return {
             slug: resolveSlug(event, title, usedSlugs),
@@ -1873,6 +1888,7 @@ function normalizeEvents(events) {
             location: String(event.location || '').trim(),
             image: String(event.image || '').trim(),
             note: String(event.note || '').trim(),
+            entry_type: entryType === 'announcement' ? 'announcement' : 'event',
             media: media.map(function (item) {
                 return {
                     type: String(item.type || 'image').trim() === 'video' ? 'video' : 'image',
@@ -1885,6 +1901,134 @@ function normalizeEvents(events) {
             active: event.active !== false
         };
     });
+}
+
+function parseAdminEventDate(dateStr) {
+    var match = String(dateStr || '').trim().match(/^(\d{1,2})[.\/](\d{1,2})[.\/](\d{4})$/);
+
+    if (!match) {
+        return null;
+    }
+
+    return new Date(parseInt(match[3], 10), parseInt(match[2], 10) - 1, parseInt(match[1], 10));
+}
+
+function adminEventDayOffset(dateStr) {
+    var parsed = parseAdminEventDate(dateStr);
+
+    if (!parsed) {
+        return null;
+    }
+
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    parsed.setHours(0, 0, 0, 0);
+
+    return Math.round((parsed.getTime() - today.getTime()) / 86400000);
+}
+
+function adminEventTimingLabel(dateStr) {
+    var offset = adminEventDayOffset(dateStr);
+
+    if (offset === null) {
+        return 'Tarihsiz';
+    }
+
+    if (offset < 0) {
+        return 'Geçmiş';
+    }
+
+    if (offset === 0) {
+        return 'Bugün';
+    }
+
+    return 'Yaklaşan';
+}
+
+function adminEventIsPast(dateStr) {
+    var offset = adminEventDayOffset(dateStr);
+    return offset !== null && offset < 0;
+}
+
+function adminEventTypeLabel(entryType) {
+    return entryType === 'announcement' ? 'Duyuru' : 'Etkinlik';
+}
+
+function mergeAdminEvents(past, upcoming) {
+    var events = [];
+
+    past.forEach(function (event) {
+        events.push(Object.assign({}, event, {
+            entry_type: event.entry_type === 'announcement' ? 'announcement' : 'event'
+        }));
+    });
+
+    upcoming.forEach(function (event) {
+        events.push(Object.assign({}, event, {
+            entry_type: event.entry_type === 'event' ? 'event' : 'announcement'
+        }));
+    });
+
+    return sortAdminEvents(events);
+}
+
+function sortAdminEvents(events) {
+    return events.slice().sort(function (a, b) {
+        function group(event) {
+            var offset = adminEventDayOffset(event.date);
+
+            if (offset === null) {
+                return 2;
+            }
+
+            if (offset < 0) {
+                return 3;
+            }
+
+            if (offset === 0) {
+                return 0;
+            }
+
+            return 1;
+        }
+
+        var groupDiff = group(a) - group(b);
+
+        if (groupDiff !== 0) {
+            return groupDiff;
+        }
+
+        var offsetA = adminEventDayOffset(a.date);
+        var offsetB = adminEventDayOffset(b.date);
+
+        if (offsetA !== null && offsetB !== null && offsetA !== offsetB) {
+            if (group(a) === 3) {
+                return offsetB - offsetA;
+            }
+
+            return offsetA - offsetB;
+        }
+
+        return String(a.title || '').localeCompare(String(b.title || ''), 'tr');
+    });
+}
+
+function splitAdminEventsByDate(events) {
+    var past = [];
+    var upcoming = [];
+
+    events.forEach(function (event) {
+        if (adminEventIsPast(event.date)) {
+            past.push(event);
+        } else {
+            upcoming.push(event);
+        }
+    });
+
+    return {
+        past: past,
+        upcoming: upcoming
+    };
 }
 
 function saveEventsToServer(past, upcoming) {
@@ -1918,19 +2062,19 @@ function initEventsPage() {
         return;
     }
 
-    var pastEvents = Array.isArray(window.ADMIN_EVENTS_PAST) ? window.ADMIN_EVENTS_PAST.slice() : [];
-    var upcomingEvents = Array.isArray(window.ADMIN_EVENTS_UPCOMING) ? window.ADMIN_EVENTS_UPCOMING.slice() : [];
-    var pastListEl = page.querySelector('[data-past-list]');
-    var upcomingListEl = page.querySelector('[data-upcoming-list]');
+    var events = mergeAdminEvents(
+        Array.isArray(window.ADMIN_EVENTS_PAST) ? window.ADMIN_EVENTS_PAST.slice() : [],
+        Array.isArray(window.ADMIN_EVENTS_UPCOMING) ? window.ADMIN_EVENTS_UPCOMING.slice() : []
+    );
+    var listEl = page.querySelector('[data-events-list]');
     var modal = document.querySelector('[data-events-modal]');
     var form = document.querySelector('[data-events-form]');
     var modalTitle = document.querySelector('[data-events-modal-title]');
     var saveBtn = document.querySelector('[data-events-save]');
     var mediaListEl = form.querySelector('[data-events-media-list]');
-    var editingKind = null;
     var editingIndex = null;
 
-    if (!pastListEl || !upcomingListEl || !modal || !form || !mediaListEl) {
+    if (!listEl || !modal || !form || !mediaListEl) {
         return;
     }
 
@@ -1940,7 +2084,23 @@ function initEventsPage() {
         return String(window.ADMIN_PUBLIC_BASE || '').replace(/\/$/, '');
     }
 
-    function renderEventsList(listEl, events, kind) {
+    function syncWindowEvents() {
+        var split = splitAdminEventsByDate(events);
+        window.ADMIN_EVENTS_PAST = normalizeEvents(split.past).slice();
+        window.ADMIN_EVENTS_UPCOMING = normalizeEvents(split.upcoming).slice();
+    }
+
+    function persistEvents() {
+        var split = splitAdminEventsByDate(events);
+        return saveEventsToServer(split.past, split.upcoming).then(function (data) {
+            events = sortAdminEvents(normalizeEvents(events));
+            syncWindowEvents();
+            renderEventsList();
+            return data;
+        });
+    }
+
+    function renderEventsList() {
         listEl.innerHTML = '';
 
         if (!events.length) {
@@ -1950,18 +2110,25 @@ function initEventsPage() {
 
         events.forEach(function (event, index) {
             var meta = [event.date, event.location].filter(Boolean).join(' · ');
+            var isPast = adminEventIsPast(event.date);
+            var timingLabel = adminEventTimingLabel(event.date);
+            var typeLabel = adminEventTypeLabel(event.entry_type);
             var item = document.createElement('article');
             item.className = listItemClass(event);
             item.innerHTML =
                 '<div class="posts-list-main">' +
+                    '<div class="posts-list-tags">' +
+                        '<span class="admin-tag admin-tag--type">' + escapeHtml(typeLabel) + '</span>' +
+                        '<span class="admin-tag admin-tag--timing' + (isPast ? ' admin-tag--past' : '') + '">' + escapeHtml(timingLabel) + '</span>' +
+                    '</div>' +
                     (meta ? '<span class="posts-list-date">' + escapeHtml(meta) + '</span>' : '') +
-                    '<strong class="posts-list-title">' + escapeHtml(event.title || 'Başlıksız etkinlik') + '</strong>' +
+                    '<strong class="posts-list-title">' + escapeHtml(event.title || 'Başlıksız kayıt') + '</strong>' +
                     (event.note ? '<p class="posts-list-excerpt">' + escapeHtml(event.note) + '</p>' : '') +
                 '</div>' +
                 '<div class="posts-list-actions">' +
-                    activeSwitchHtml(kind, index, event) +
-                    '<button type="button" class="btn btn-secondary btn-sm" data-events-edit="' + kind + ':' + index + '">Düzenle</button>' +
-                    '<button type="button" class="btn btn-danger btn-sm" data-events-delete="' + kind + ':' + index + '">Sil</button>' +
+                    activeSwitchHtml('events', index, event) +
+                    '<button type="button" class="btn btn-secondary btn-sm" data-events-edit="' + index + '">Düzenle</button>' +
+                    '<button type="button" class="btn btn-danger btn-sm" data-events-delete="' + index + '">Sil</button>' +
                 '</div>';
             listEl.appendChild(item);
         });
@@ -2037,8 +2204,7 @@ function initEventsPage() {
         return media;
     }
 
-    function openModal(kind, mode, index) {
-        editingKind = kind;
+    function openModal(mode, index) {
         editingIndex = typeof index === 'number' ? index : null;
         form.reset();
         renderMediaList([]);
@@ -2046,11 +2212,11 @@ function initEventsPage() {
         var dropzone = modal.querySelector('[data-dropzone]');
         setDropzoneImage(dropzone, '');
 
-        var source = kind === 'past' ? pastEvents : upcomingEvents;
+        if (mode === 'edit' && editingIndex !== null && events[editingIndex]) {
+            var event = events[editingIndex];
 
-        if (mode === 'edit' && editingIndex !== null && source[editingIndex]) {
-            var event = source[editingIndex];
-            modalTitle.textContent = kind === 'past' ? 'Program Düzenle' : 'Duyuru Düzenle';
+            modalTitle.textContent = 'Kayıt Düzenle';
+            form.entry_type.value = event.entry_type === 'announcement' ? 'announcement' : 'event';
             form.title.value = event.title || '';
             form.date.value = event.date || '';
             form.location.value = event.location || '';
@@ -2059,7 +2225,8 @@ function initEventsPage() {
             setDropzoneImage(dropzone, event.image || '');
             renderMediaList(event.media || []);
         } else {
-            modalTitle.textContent = kind === 'past' ? 'Program Ekle' : 'Duyuru Ekle';
+            modalTitle.textContent = 'Kayıt Ekle';
+            form.entry_type.value = 'event';
         }
 
         modal.hidden = false;
@@ -2072,23 +2239,20 @@ function initEventsPage() {
         modal.hidden = true;
         modal.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('admin-modal-open');
-        editingKind = null;
         editingIndex = null;
     }
 
-    function handleListClick(e, kind, events, renderList) {
+    function handleListClick(e) {
         var editBtn = e.target.closest('[data-events-edit]');
         var deleteBtn = e.target.closest('[data-events-delete]');
 
         if (editBtn) {
-            var parts = String(editBtn.getAttribute('data-events-edit')).split(':');
-            openModal(parts[0], 'edit', parseInt(parts[1], 10));
+            openModal('edit', parseInt(editBtn.getAttribute('data-events-edit'), 10));
             return;
         }
 
         if (deleteBtn) {
-            var deleteParts = String(deleteBtn.getAttribute('data-events-delete')).split(':');
-            var deleteIndex = parseInt(deleteParts[1], 10);
+            var deleteIndex = parseInt(deleteBtn.getAttribute('data-events-delete'), 10);
             var event = events[deleteIndex];
 
             if (!event) {
@@ -2102,20 +2266,13 @@ function initEventsPage() {
             events.splice(deleteIndex, 1);
             saveBtn.disabled = true;
 
-            saveEventsToServer(pastEvents, upcomingEvents)
+            persistEvents()
                 .then(function (data) {
-                    if (kind === 'past') {
-                        pastEvents = normalizeEvents(pastEvents);
-                        window.ADMIN_EVENTS_PAST = pastEvents.slice();
-                    } else {
-                        upcomingEvents = normalizeEvents(upcomingEvents);
-                        window.ADMIN_EVENTS_UPCOMING = upcomingEvents.slice();
-                    }
-                    renderList();
                     showToast(data.message || 'Silindi.');
                 })
                 .catch(function (err) {
                     events.splice(deleteIndex, 0, event);
+                    renderEventsList();
                     showToast(err.message, true);
                 })
                 .finally(function () {
@@ -2124,12 +2281,8 @@ function initEventsPage() {
         }
     }
 
-    page.querySelector('[data-past-add]').addEventListener('click', function () {
-        openModal('past', 'add');
-    });
-
-    page.querySelector('[data-upcoming-add]').addEventListener('click', function () {
-        openModal('upcoming', 'add');
+    page.querySelector('[data-events-add]').addEventListener('click', function () {
+        openModal('add');
     });
 
     modal.querySelectorAll('[data-events-modal-close]').forEach(function (btn) {
@@ -2156,32 +2309,22 @@ function initEventsPage() {
         }
     });
 
-    pastListEl.addEventListener('click', function (e) {
-        handleListClick(e, 'past', pastEvents, function () {
-            renderEventsList(pastListEl, pastEvents, 'past');
-        });
-    });
-
-    upcomingListEl.addEventListener('click', function (e) {
-        handleListClick(e, 'upcoming', upcomingEvents, function () {
-            renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
-        });
-    });
+    listEl.addEventListener('click', handleListClick);
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        var targetEvents = editingKind === 'past' ? pastEvents : upcomingEvents;
         var eventData = {
-            slug: editingIndex !== null && targetEvents[editingIndex] ? targetEvents[editingIndex].slug : '',
+            slug: editingIndex !== null && events[editingIndex] ? events[editingIndex].slug : '',
             title: String(form.title.value || '').trim(),
             date: String(form.date.value || '').trim(),
             location: String(form.location.value || '').trim(),
-            image: String(form.image.value || '').trim(),
+            image: formFieldValue(form, 'image'),
             note: String(form.note.value || '').trim(),
+            entry_type: String(form.entry_type.value || 'event').trim() === 'announcement' ? 'announcement' : 'event',
             media: collectMedia(),
             content: lines(String(form.content.value || '')),
-            active: editingIndex !== null && targetEvents[editingIndex] ? targetEvents[editingIndex].active !== false : true
+            active: editingIndex !== null && events[editingIndex] ? events[editingIndex].active !== false : true
         };
 
         if (!eventData.title) {
@@ -2189,33 +2332,17 @@ function initEventsPage() {
             return;
         }
 
-        var nextPast = pastEvents.slice();
-        var nextUpcoming = upcomingEvents.slice();
-
-        if (editingKind === 'past') {
-            if (editingIndex !== null) {
-                nextPast[editingIndex] = eventData;
-            } else {
-                nextPast.push(eventData);
-            }
-        } else if (editingKind === 'upcoming') {
-            if (editingIndex !== null) {
-                nextUpcoming[editingIndex] = eventData;
-            } else {
-                nextUpcoming.push(eventData);
-            }
+        if (editingIndex !== null) {
+            events[editingIndex] = eventData;
+        } else {
+            events.push(eventData);
         }
 
+        events = sortAdminEvents(events);
         saveBtn.disabled = true;
 
-        saveEventsToServer(nextPast, nextUpcoming)
+        persistEvents()
             .then(function (data) {
-                pastEvents = normalizeEvents(nextPast);
-                upcomingEvents = normalizeEvents(nextUpcoming);
-                window.ADMIN_EVENTS_PAST = pastEvents.slice();
-                window.ADMIN_EVENTS_UPCOMING = upcomingEvents.slice();
-                renderEventsList(pastListEl, pastEvents, 'past');
-                renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
                 closeModal();
                 showToast(data.message || 'Kaydedildi.');
             })
@@ -2233,23 +2360,12 @@ function initEventsPage() {
         }
     });
 
-    renderEventsList(pastListEl, pastEvents, 'past');
-    renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
+    renderEventsList();
 
-    setupActiveToggle(pastListEl, 'past', function () { return pastEvents; }, function () {
-        return saveEventsToServer(pastEvents, upcomingEvents);
-    }, function () {
-        pastEvents = normalizeEvents(pastEvents);
-        window.ADMIN_EVENTS_PAST = pastEvents.slice();
-        renderEventsList(pastListEl, pastEvents, 'past');
-    });
-
-    setupActiveToggle(upcomingListEl, 'upcoming', function () { return upcomingEvents; }, function () {
-        return saveEventsToServer(pastEvents, upcomingEvents);
-    }, function () {
-        upcomingEvents = normalizeEvents(upcomingEvents);
-        window.ADMIN_EVENTS_UPCOMING = upcomingEvents.slice();
-        renderEventsList(upcomingListEl, upcomingEvents, 'upcoming');
+    setupActiveToggle(listEl, 'events', function () { return events; }, persistEvents, function () {
+        events = sortAdminEvents(normalizeEvents(events));
+        syncWindowEvents();
+        renderEventsList();
     });
 }
 

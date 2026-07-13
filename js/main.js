@@ -131,18 +131,29 @@ document.addEventListener('DOMContentLoaded', function () {
         startSlider();
     }
 
-    document.querySelectorAll('[data-share-copy]').forEach(function (btn) {
+    document.querySelectorAll('[data-share-copy]:not([data-share-instagram])').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var url = btn.getAttribute('data-share-copy') || window.location.href;
 
             function markCopied() {
                 btn.classList.add('is-copied');
-                var original = btn.textContent;
-                btn.textContent = 'Kopyalandı';
+                var label = btn.querySelector('span');
+                var original = label ? label.textContent : btn.textContent;
+
+                if (label) {
+                    label.textContent = 'Kopyalandı';
+                } else {
+                    btn.textContent = 'Kopyalandı';
+                }
 
                 window.setTimeout(function () {
                     btn.classList.remove('is-copied');
-                    btn.textContent = original;
+
+                    if (label) {
+                        label.textContent = original;
+                    } else {
+                        btn.textContent = original;
+                    }
                 }, 1800);
             }
 
@@ -152,6 +163,148 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             } else {
                 window.prompt('Bağlantıyı kopyalayın:', url);
+            }
+        });
+    });
+
+    function markShareButtonCopied(btn, message) {
+        btn.classList.add('is-copied');
+        var label = btn.querySelector('span');
+        var original = label ? label.textContent : btn.textContent;
+        var nextLabel = message || 'Kopyalandı';
+
+        if (label) {
+            label.textContent = nextLabel;
+        } else {
+            btn.textContent = nextLabel;
+        }
+
+        window.setTimeout(function () {
+            btn.classList.remove('is-copied');
+
+            if (label) {
+                label.textContent = original;
+            } else {
+                btn.textContent = original;
+            }
+        }, 2200);
+    }
+
+    function showShareToast(message) {
+        var existing = document.querySelector('.share-toast');
+        if (existing) {
+            existing.remove();
+        }
+
+        var toast = document.createElement('div');
+        toast.className = 'share-toast';
+        toast.setAttribute('role', 'status');
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        window.requestAnimationFrame(function () {
+            toast.classList.add('is-visible');
+        });
+
+        window.setTimeout(function () {
+            toast.classList.remove('is-visible');
+            window.setTimeout(function () {
+                toast.remove();
+            }, 300);
+        }, 3200);
+    }
+
+    function openInstagramShare() {
+        var webUrl = 'https://www.instagram.com/';
+        var ua = (navigator.userAgent || '').toLowerCase();
+        var isAndroid = ua.indexOf('android') !== -1;
+        var isIOS = /iphone|ipad|ipod/.test(ua);
+        var isMobile = isAndroid || isIOS;
+
+        function openWeb() {
+            window.open(webUrl, '_blank', 'noopener,noreferrer');
+        }
+
+        function tryDeepLink(appUrl) {
+            if (!isMobile) {
+                openWeb();
+                return;
+            }
+
+            var opened = false;
+            var timer = null;
+
+            function markOpened() {
+                opened = true;
+                cleanup();
+            }
+
+            function onVisibility() {
+                if (document.hidden) {
+                    markOpened();
+                }
+            }
+
+            function cleanup() {
+                document.removeEventListener('visibilitychange', onVisibility);
+                window.removeEventListener('pagehide', markOpened);
+                window.removeEventListener('blur', markOpened);
+
+                if (timer) {
+                    window.clearTimeout(timer);
+                    timer = null;
+                }
+            }
+
+            document.addEventListener('visibilitychange', onVisibility);
+            window.addEventListener('pagehide', markOpened);
+            window.addEventListener('blur', markOpened);
+
+            window.location.href = appUrl;
+
+            timer = window.setTimeout(function () {
+                cleanup();
+
+                if (!opened) {
+                    openWeb();
+                }
+            }, 2200);
+        }
+
+        if (isAndroid) {
+            var fallback = encodeURIComponent(webUrl);
+            tryDeepLink(
+                'intent://library#Intent;package=com.instagram.android;scheme=instagram;S.browser_fallback_url=' + fallback + ';end'
+            );
+            return;
+        }
+
+        if (isIOS) {
+            tryDeepLink('instagram://library');
+            return;
+        }
+
+        openWeb();
+    }
+
+    document.querySelectorAll('[data-share-instagram]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var url = btn.getAttribute('data-share-copy') || window.location.href;
+
+            function afterCopy() {
+                markShareButtonCopied(btn, 'Kopyalandı');
+                showShareToast('Bağlantı kopyalandı. Instagram\'da gönderi oluştururken yapıştırın.');
+                openInstagramShare();
+            }
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(afterCopy).catch(function () {
+                    window.prompt('Bağlantıyı kopyalayın:', url);
+                    afterCopy();
+                });
+            } else {
+                window.prompt('Bağlantıyı kopyalayın:', url);
+                afterCopy();
             }
         });
     });

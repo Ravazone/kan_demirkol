@@ -154,7 +154,7 @@ include __DIR__ . '/includes/header.php';
 
         </div>
         <script src="<?php echo asset('js/vendor/page-flip.browser.js'); ?>?v=1"></script>
-        <script src="<?php echo asset('js/notebook.js'); ?>?v=30"></script>
+        <script src="<?php echo asset('js/notebook.js'); ?>?v=32"></script>
 
         <?php endif; ?>
 
